@@ -16,7 +16,9 @@
         {% for city in cities %}<option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>{% endfor %}
       </select>
     </div>
+    {% if location %}<input type="hidden" name="lat" value="{{ location[0] }}"><input type="hidden" name="lng" value="{{ location[1] }}">{% endif %}
     <button class="btn btn-primary" data-testid="clinics-filter-button">{{ t('clinics.filter_button') }}</button>
+    <button type="button" class="btn btn-outline-primary text-nowrap" id="nearMeButton" data-testid="clinics-near-me-button"><i class="bi bi-crosshair me-1"></i>{{ t('clinics.near_me') }}</button>
   </form>
   {% endif %}
 </div>
@@ -24,6 +26,10 @@
 {% if data_error %}
 <div class="alert alert-warning" data-testid="clinics-missing-error"><i class="bi bi-exclamation-circle me-2"></i>{{ data_error }}</div>
 {% else %}
+<div class="small mb-3" id="nearMeStatus" data-testid="clinics-location-status">
+  {% if location %}<i class="bi bi-geo-alt-fill text-primary me-1"></i>{{ t('clinics.sorted_by_distance') }}
+  <a href="{{ url_for('clinics.clinics_page', city=selected_city) }}" class="ms-2" data-testid="clinics-clear-location-link">{{ t('clinics.clear_location') }}</a>{% endif %}
+</div>
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="paw-card p-2 clinic-map" data-testid="clinics-map">{{ map_html|safe }}</div>
@@ -36,6 +42,7 @@
         {% for c in clinics %}
         <li data-testid="clinic-item-{{ loop.index }}">
           <b>{{ c.clinic_name }}</b> <span class="badge text-bg-light border">{{ c.city }}</span>
+          {% if location %}<span class="badge text-bg-success-subtle text-success-emphasis border" data-testid="clinic-distance-{{ loop.index }}">{{ t('clinics.distance_km', km=format_number(c.distance_km)) }}</span>{% endif %}
           <small class="d-block text-muted">{{ c.address }}</small>
           <small><a href="{{ directions_link(c) }}" target="_blank" rel="noopener" data-testid="clinic-directions-{{ loop.index }}">{{ t('clinics.directions') }}</a> · <a href="{{ c.source }}" target="_blank" rel="noopener">{{ t('clinics.source') }}</a></small>
         </li>

@@ -292,5 +292,16 @@
   "error.not_found": "Page not found.",
   "error.too_large": "File too large. Maximum upload size is 5 MB.",
   "error.csrf": "Your form session expired. Please go back and try again.",
-  "language.changed": "Language changed to English."
+  "language.changed": "Language changed to English.",
+  "chat.new_chat": "New chat",
+  "js.session_expired": "Your session has expired. Please reload the page and log in again.",
+  "clinics.near_me": "Clinics near me",
+  "clinics.clear_location": "Clear my location",
+  "clinics.sorted_by_distance": "Sorted by distance from your location (straight-line distance).",
+  "clinics.distance_km": "%(km)s km away",
+  "clinics.you_are_here": "You are here",
+  "js.locating": "Finding your location…",
+  "js.location_denied": "Location permission was denied. Allow location access in your browser to see the nearest clinics.",
+  "js.location_unavailable": "Your location could not be found. Please try again.",
+  "js.location_unsupported": "This browser cannot share your location."
 }

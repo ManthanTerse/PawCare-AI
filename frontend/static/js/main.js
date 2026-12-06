@@ -154,8 +154,45 @@ function setupLanguageSwitcher() {
   });
 }
 
+// Chat history lives in sessionStorage; remove it when the user logs out (shared computers)
+function clearChatOnLogout() {
+  const logoutButton = document.querySelector('[data-testid="nav-logout-button"]');
+  if (!logoutButton) return;
+  logoutButton.form.addEventListener("submit", () => {
+    Object.keys(sessionStorage).filter((key) => key.startsWith("pawcare-chat:")).forEach((key) => sessionStorage.removeItem(key));
+  });
+}
+
+// "Clinics near me": ask the browser for the location, then reload /clinics?lat=..&lng=..
+function setupNearMe() {
+  const button = document.getElementById("nearMeButton");
+  const status = document.getElementById("nearMeStatus");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      status.textContent = tr("location_unsupported");
+      return;
+    }
+    status.textContent = tr("locating");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lat", position.coords.latitude.toFixed(5));
+        url.searchParams.set("lng", position.coords.longitude.toFixed(5));
+        window.location.href = url.toString();
+      },
+      (error) => {
+        status.textContent = error.code === error.PERMISSION_DENIED ? tr("location_denied") : tr("location_unavailable");
+      },
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
+    );
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupLanguageSwitcher();
+  setupNearMe();
+  clearChatOnLogout();
   setupBreedDropdown();
   setupImagePreview();
   setupHelpers();

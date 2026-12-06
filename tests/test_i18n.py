@@ -130,3 +130,18 @@ def test_marathi_pdf_report(app, logged_in_client):
     pdf = logged_in_client.get(f"/history/{prediction_id}/pdf?lang=mr")
     assert pdf.status_code == 200 and pdf.data.startswith(b"%PDF")
     assert "_mr.pdf" in pdf.headers["Content-Disposition"]
+
+
+def test_clinics_sorted_by_distance_from_user(client):
+    """Thane station coordinates -> the first clinic listed must be the nearest one."""
+    from pawcare.services.clinic_service import load_clinics, sort_by_distance
+
+    page = client.get("/clinics?lat=19.1860&lng=72.9750").get_data(as_text=True)
+    nearest = sort_by_distance(load_clinics(), (19.1860, 72.9750)).iloc[0]
+    assert 'data-testid="clinic-distance-1"' in page
+    assert page.index(nearest.clinic_name) < page.index('data-testid="clinic-item-2"')
+
+
+def test_clinics_ignores_invalid_location(client):
+    page = client.get("/clinics?lat=abc&lng=999").get_data(as_text=True)
+    assert 'data-testid="clinic-distance-1"' not in page

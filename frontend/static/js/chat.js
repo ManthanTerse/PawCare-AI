@@ -5,9 +5,9 @@
  * through LangChain and returns {reply, provider}. API keys never reach the
  * browser. Voice input uses the Web Speech API when the browser supports it,
  * in the site language (en-IN / hi-IN / mr-IN).
- * tr() comes from main.js (translated texts).
+ * Translated texts come from tr() in main.js.
  */
-/* global tr */
+const chatText = (key) => window.tr(key); // tr() is defined in main.js
 
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");
@@ -18,8 +18,20 @@ const micStatus = document.getElementById("micStatus");
 const providerLabel = document.getElementById("providerLabel");
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
-const conversation = []; // [{role: "user"|"assistant", content}]
 const languageNames = JSON.parse(chatForm.dataset.languageNames);
+
+/*
+ * Chat history is kept in the browser's sessionStorage, so it survives a page
+ * reload (for example when the user switches the site language).
+ * One history per user and per discussed prediction; cleared at logout.
+ */
+const STORAGE_KEY = `pawcare-chat:${chatForm.dataset.userId}:${chatForm.dataset.predictionId || "general"}`;
+const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "{}");
+const conversation = saved.messages || []; // [{role: "user"|"assistant", content, provider}]
+
+function saveChat() {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ messages: conversation, draft: chatInput.value }));
+}
 
 function addBubble(text, role, provider) {
   const bubble = document.createElement("div");
@@ -29,7 +41,7 @@ function addBubble(text, role, provider) {
   if (provider) {
     const tag = document.createElement("span");
     tag.className = "provider";
-    tag.textContent = `${tr("via")} ${provider}`;
+    tag.textContent = `${chatText("via")} ${provider}`;
     bubble.appendChild(tag);
   }
   chatMessages.appendChild(bubble);
@@ -57,24 +69,27 @@ async function sendMessage(text) {
       headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
       body: JSON.stringify({
         message: text,
-        history: conversation.slice(-10),
+        history: conversation.slice(-10).map(({ role, content }) => ({ role, content })),
         prediction_id: chatForm.dataset.predictionId || null,
       }),
     });
-    const data = await response.json();
+    // An expired login/CSRF session returns an HTML page instead of JSON
+    const isJson = (response.headers.get("Content-Type") || "").includes("application/json");
+    const data = isJson ? await response.json() : { error: chatText("session_expired") };
     typing.remove();
     if (!response.ok) {
-      addBubble(data.error || tr("chat_error"), "error");
+      addBubble(data.error || chatText("chat_error"), "error");
       return;
     }
-    conversation.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
+    conversation.push({ role: "user", content: text }, { role: "assistant", content: data.reply, provider: data.provider });
+    saveChat();
     addBubble(data.reply, "assistant", data.provider);
-    let label = `${tr("answered_by")}: ${data.provider}`;
-    if (data.detected_language) label += ` · ${tr("detected")}: ${languageNames[data.detected_language]}`;
+    let label = `${chatText("answered_by")}: ${data.provider}`;
+    if (data.detected_language) label += ` · ${chatText("detected")}: ${languageNames[data.detected_language]}`;
     providerLabel.textContent = label;
   } catch (error) {
     typing.remove();
-    addBubble(tr("network_error"), "error");
+    addBubble(chatText("network_error"), "error");
   } finally {
     sendButton.disabled = false;
     chatInput.focus();
@@ -86,15 +101,27 @@ chatForm.addEventListener("submit", (event) => {
   const text = chatInput.value.trim();
   if (!text) return;
   chatInput.value = "";
+  saveChat();
   sendMessage(text);
+});
+
+chatInput.addEventListener("input", saveChat); // keep an unsent question too
+
+// Restore the earlier conversation (after the server-rendered greeting)
+conversation.forEach((message) => addBubble(message.content, message.role, message.provider));
+if (saved.draft) chatInput.value = saved.draft;
+
+document.getElementById("newChatButton").addEventListener("click", () => {
+  sessionStorage.removeItem(STORAGE_KEY);
+  window.location.reload();
 });
 
 // Speech-to-text (Chrome / Edge support the Web Speech API)
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
   micButton.disabled = true;
-  micButton.title = tr("mic_unsupported");
-  micStatus.textContent = tr("mic_unsupported");
+  micButton.title = chatText("mic_unsupported");
+  micStatus.textContent = chatText("mic_unsupported");
 } else {
   const recognition = new SpeechRecognition();
   recognition.interimResults = true;
@@ -105,11 +132,16 @@ if (!SpeechRecognition) {
     recognition.lang = chatForm.dataset.speechLang; // en-IN, hi-IN or mr-IN
     recognition.start();
   });
-  recognition.onstart = () => { listening = true; micButton.classList.add("listening"); micStatus.textContent = tr("listening"); };
-  recognition.onend = () => { listening = false; micButton.classList.remove("listening"); micStatus.textContent = ""; };
+  recognition.onstart = () => { listening = true; micButton.classList.add("listening"); micStatus.textContent = chatText("listening"); };
+  recognition.onend = () => {
+    listening = false;
+    micButton.classList.remove("listening");
+    if (micStatus.textContent === chatText("listening")) micStatus.textContent = ""; // keep any error message visible
+    saveChat();
+  };
   recognition.onerror = (event) => {
     // "language-not-supported" = the browser has no speech model for hi-IN / mr-IN
-    micStatus.textContent = event.error === "language-not-supported" ? tr("mic_lang_unsupported") : `${tr("mic_error")} (${event.error})`;
+    micStatus.textContent = event.error === "language-not-supported" ? chatText("mic_lang_unsupported") : `${chatText("mic_error")} (${event.error})`;
   };
   recognition.onresult = (event) => {
     chatInput.value = Array.from(event.results).map((result) => result[0].transcript).join("");

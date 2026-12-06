@@ -211,6 +211,12 @@ speech model for a language, a clear message is shown and typing still works.
 
 **Vet clinics map:** `data/mumbai_region_veterinary_clinics.csv` (200 clinics, with latitude/longitude) is shown
 on `/clinics` with Folium (OpenStreetMap tiles, clustered markers, filter by city, directions link).
+**Clinics near me** asks the browser for the user's location (only after permission), sends `?lat=&lng=` to Flask,
+which sorts clinics by straight-line (haversine) distance, shows "x km away" and a blue *you are here* marker.
+The location is never stored.
+
+**Chat history** is kept in the browser's `sessionStorage` (per user and per discussed result), so switching
+language or reloading keeps the conversation and any unsent question. *New chat* clears it; logging out removes it.
 
 ---
 
