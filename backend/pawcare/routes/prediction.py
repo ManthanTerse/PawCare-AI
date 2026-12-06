@@ -17,6 +17,7 @@ from ..forms import ImageDiagnosisForm, SymptomPredictionForm
 from ..models import Pet, Prediction
 from ..services.cnn_service import CnnNotReadyError, InvalidImageError, get_image_classifier, load_rgb_image
 from ..services.cnn_service import species_from_label as cnn_species_from_label
+from ..services.language_service import t, term
 from ..services.ml_service import ModelNotReadyError, get_disease_predictor
 
 bp = Blueprint("prediction", __name__)
@@ -24,7 +25,7 @@ bp = Blueprint("prediction", __name__)
 
 def my_pet_choices():
     pets = Pet.query.filter_by(user_id=current_user.id).order_by(Pet.name).all()
-    return pets, [(0, "No animal selected")] + [(p.id, f"{p.name} ({p.species})") for p in pets]
+    return pets, [(0, t("form.no_pet"))] + [(p.id, f"{p.name} ({term('species', p.species)})") for p in pets]
 
 
 def owned_pet_id(pet_id):
@@ -36,11 +37,12 @@ def owned_pet_id(pet_id):
 
 def fill_form_choices(form, metadata):
     """Dropdown/checkbox options come from the saved model metadata (= the real CSV)."""
-    form.species.choices = [(s, s) for s in metadata["species"]]
+    # (value, label): values stay English for the model, labels follow the language
+    form.species.choices = [(s, term("species", s)) for s in metadata["species"]]
     all_breeds = sorted({b for breeds in metadata["breeds_by_species"].values() for b in breeds})
     form.breed.choices = [(b, b) for b in all_breeds]
-    form.gender.choices = [(g, g) for g in metadata["genders"]]
-    form.symptoms.choices = [(s, s) for s in metadata["symptoms"]]
+    form.gender.choices = [(g, term("genders", g)) for g in metadata["genders"]]
+    form.symptoms.choices = [(s, term("symptoms", s)) for s in metadata["symptoms"]]
 
 
 @bp.route("/predict", methods=["GET", "POST"])
@@ -49,7 +51,8 @@ def predict_form():
     try:
         predictor = get_disease_predictor()
     except ModelNotReadyError as error:
-        return render_template("predict_form.html", model_error=str(error), form=None)
+        current_app.logger.error(str(error))
+        return render_template("predict_form.html", model_error=t("predict.model_missing"), form=None)
 
     metadata = predictor.metadata
     form = SymptomPredictionForm()
@@ -65,7 +68,7 @@ def predict_form():
 
     if form.validate_on_submit():
         if form.breed.data not in metadata["breeds_by_species"].get(form.species.data, []):
-            form.breed.errors = ["Please choose a breed that belongs to the selected species."]
+            form.breed.errors = [t("validation.breed_species")]
         else:
             return save_form_prediction(form, predictor)
 
@@ -101,13 +104,14 @@ def image_diagnosis():
     try:
         classifier = get_image_classifier()
     except CnnNotReadyError as error:
-        return render_template("image_diagnosis.html", form=form, model_error=str(error), cnn_meta=None)
+        current_app.logger.error(str(error))
+        return render_template("image_diagnosis.html", form=form, model_error=t("image.model_missing"), cnn_meta=None)
 
     if form.validate_on_submit():
         try:
             rgb_image = load_rgb_image(form.image.data.stream)
-        except InvalidImageError as error:
-            form.image.errors = [str(error)]
+        except InvalidImageError:
+            form.image.errors = [t("image.invalid_image")]
         else:
             return save_image_prediction(form, classifier, rgb_image)
     return render_template("image_diagnosis.html", form=form, model_error=None, cnn_meta=classifier.metadata)
@@ -123,8 +127,8 @@ def save_image_prediction(form, classifier, rgb_image):
     pet = db.session.get(Pet, pet_id) if pet_id else None
     supported_species = classifier.metadata.get("species", ["Cat", "Dog"])
     if pet and pet.species not in supported_species:
-        form.pet_id.errors = [f"The image model only supports {', '.join(supported_species)}. "
-                              f"{pet.name} is a {pet.species} - please use the symptom form instead."]
+        form.pet_id.errors = [t("image.unsupported_pet", supported=", ".join(term("species", s) for s in supported_species),
+                                name=pet.name, species=term("species", pet.species))]
         return render_template("image_diagnosis.html", form=form, model_error=None, cnn_meta=classifier.metadata)
 
     top_diseases = classifier.predict_top_diseases(rgb_image, top_k=3, species=pet.species if pet else None)

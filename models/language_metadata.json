@@ -1,0 +1,14 @@
+{
+  "labels": [
+    "en",
+    "hi",
+    "mr"
+  ],
+  "test_metrics": {
+    "accuracy": 0.9887387387387387,
+    "f1_macro": 0.9873259835524961
+  },
+  "input": "clean_text(message) as a [[string]] tensor",
+  "data": "NLTK indian corpus (hindi.pos, marathi.pos) + NLTK brown corpus (English, first 3000 sentences)",
+  "test_size": 2220
+}

@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% from "macros.html" import field, disclaimer %}
-{% block title %}Form Prediction{% endblock %}
+{% block title %}{{ t('predict.title') }}{% endblock %}
 {% block content %}
 <div class="mb-4 reveal">
-  <span class="eyebrow">Symptom-based prediction</span>
-  <h1 class="page-title mt-2">Describe the symptoms</h1>
-  <p class="text-muted">Options below come directly from the training dataset. The boosting model ranks the most likely diseases.</p>
+  <span class="eyebrow">{{ t('predict.eyebrow') }}</span>
+  <h1 class="page-title mt-2">{{ t('predict.heading') }}</h1>
+  <p class="text-muted">{{ t('predict.intro') }}</p>
   {% if metadata %}{% set m = metadata.test_metrics|selectattr('model', 'equalto', metadata.model_name)|first %}
-  <p class="small text-muted mb-0" data-testid="ml-model-info"><i class="bi bi-cpu me-1"></i>Model: <b>{{ metadata.model_name }}</b> · {{ metadata.labels|length }} diseases · test accuracy <b>{{ '%.1f'|format(m.accuracy * 100) }}%</b> (trained on {{ metadata.rows_used }} dataset rows)</p>
+  <p class="small text-muted mb-0" data-testid="ml-model-info"><i class="bi bi-cpu me-1"></i>{{ t('predict.model_info', model=metadata.model_name, count=format_number(metadata.labels|length, 0), accuracy=format_number(m.accuracy * 100), rows=format_number(metadata.rows_used, 0)) }}</p>
   {% endif %}
 </div>
 
@@ -19,7 +19,7 @@
   <div class="row g-4">
     <div class="col-lg-5">
       <div class="paw-card p-4">
-        <h2 class="h5 mb-3"><span class="step-dot">1</span> Animal</h2>
+        <h2 class="h5 mb-3"><span class="step-dot">1</span> {{ t('predict.step_animal') }}</h2>
         {% if pets %}
         <div class="mb-3">
           {{ form.pet_id.label(class="form-label") }}
@@ -39,22 +39,22 @@
           {% for e in form.breed.errors %}<div class="invalid-feedback d-block" data-testid="breed-error">{{ e }}</div>{% endfor %}
         </div>
         <div class="row">
-          <div class="col-6">{{ field(form.gender, tid="gender-select") }}</div>
-          <div class="col-6">{{ field(form.age, tid="age-input") }}</div>
-          <div class="col-6">{{ field(form.weight, placeholder="e.g. 25", tid="weight-input") }}</div>
-          <div class="col-6">{{ field(form.duration_days, tid="duration-input") }}</div>
-          <div class="col-6">{{ field(form.body_temperature, tid="temperature-input") }}</div>
-          <div class="col-6">{{ field(form.heart_rate, tid="heart-rate-input") }}</div>
+          <div class="col-sm-6">{{ field(form.gender, tid="gender-select") }}</div>
+          <div class="col-sm-6">{{ field(form.age, tid="age-input") }}</div>
+          <div class="col-sm-6">{{ field(form.weight, placeholder=t('predict.weight_placeholder'), tid="weight-input") }}</div>
+          <div class="col-sm-6">{{ field(form.duration_days, tid="duration-input") }}</div>
+          <div class="col-sm-6">{{ field(form.body_temperature, tid="temperature-input") }}</div>
+          <div class="col-sm-6">{{ field(form.heart_rate, tid="heart-rate-input") }}</div>
         </div>
       </div>
     </div>
     <div class="col-lg-7">
       <div class="paw-card p-4 h-100 d-flex flex-column">
-        <h2 class="h5 mb-1"><span class="step-dot">2</span> Symptoms</h2>
-        <p class="small text-muted mb-3">Select every symptom you have observed ({{ metadata.symptoms|length }} available in the dataset).</p>
+        <h2 class="h5 mb-1"><span class="step-dot">2</span> {{ t('predict.step_symptoms') }}</h2>
+        <p class="small text-muted mb-3">{{ t('predict.symptoms_help', count=format_number(metadata.symptoms|length, 0)) }}</p>
         <div class="symptom-grid" data-testid="symptom-checkbox-group">
           {% for value, label in form.symptoms.choices %}
-          <label class="symptom-chip">
+          <label class="symptom-chip" title="{{ value }}">
             <input type="checkbox" name="symptoms" value="{{ value }}" {% if form.symptoms.data and value in form.symptoms.data %}checked{% endif %} data-testid="symptom-{{ value|lower|replace(' ', '-') }}-checkbox">
             <span>{{ label }}</span>
           </label>
@@ -63,7 +63,7 @@
         {% for e in form.symptoms.errors %}<div class="text-danger small mt-2" data-testid="symptoms-error">{{ e }}</div>{% endfor %}
         <div class="mt-auto pt-4">
           {{ disclaimer() }}
-          <button type="submit" class="btn btn-primary btn-lg w-100 mt-3 submit-loading" data-testid="predict-submit-button"><i class="bi bi-cpu me-2"></i>Predict disease</button>
+          <button type="submit" class="btn btn-primary btn-lg w-100 mt-3 submit-loading" data-testid="predict-submit-button"><i class="bi bi-cpu me-2"></i>{{ t('predict.submit') }}</button>
         </div>
       </div>
     </div>

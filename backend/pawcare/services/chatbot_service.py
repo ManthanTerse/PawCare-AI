@@ -24,7 +24,6 @@ Rules you must always follow:
 - Never prescribe medicines or medicine dosages. If asked about dosages, say a veterinarian must decide them.
 - For emergencies (breathing trouble, seizures, heavy bleeding, poisoning, collapse) tell the user to contact a vet immediately.
 - Keep answers clear, short and practical, using bullet points when helpful.
-- Reply in the same language as the user (English or Hindi). If the user writes in Hindi, answer in Hindi (Devanagari script).
 The user's name is {user_name}. Greet them by name in your first reply.{extra_context}"""
 
 
@@ -34,9 +33,10 @@ class ChatbotUnavailableError(Exception):
 
 def build_messages(user_name, history, new_message, language, prediction_context):
     """Turn the chat history (list of {"role", "content"}) into LangChain messages."""
-    extra = ""
-    if language == "hi":
-        extra += "\nThe user selected Hindi: answer in Hindi (Devanagari)."
+    from .language_service import LLM_LANGUAGE_NAMES
+
+    # The language comes from the navbar choice or the NLTK/TensorFlow detector (see chat route)
+    extra = f"\nReply only in {LLM_LANGUAGE_NAMES.get(language, 'English')}."
     if prediction_context:
         extra += f"\nContext - the user's PawCare AI prediction result:\n{prediction_context}"
     messages = [SystemMessage(content=SYSTEM_PROMPT.format(user_name=user_name, extra_context=extra))]

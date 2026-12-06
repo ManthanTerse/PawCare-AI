@@ -9,7 +9,8 @@ def test_chat_uses_groq_first(logged_in_client):
     with patch.object(chatbot_service, "ask_groq", return_value="Hi from Groq") as groq, \
          patch.object(chatbot_service, "ask_huggingface") as hf:
         response = logged_in_client.post("/chat/message", json={"message": "Hello"})
-    assert response.get_json() == {"reply": "Hi from Groq", "provider": "Groq"}
+    data = response.get_json()
+    assert data["reply"] == "Hi from Groq" and data["provider"] == "Groq"
     groq.assert_called_once()
     hf.assert_not_called()
 

@@ -1,12 +1,13 @@
 """Signup, login and logout."""
 
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 from sqlalchemy import func
 
 from ..extensions import db
 from ..forms import LoginForm, RegistrationForm
 from ..models import User
+from ..services.language_service import LANGUAGES, get_language, t
 
 bp = Blueprint("auth", __name__)
 
@@ -21,15 +22,16 @@ def register():
         username = form.username.data.strip()
         email = form.email.data.strip().lower()
         if User.query.filter(func.lower(User.username) == username.lower()).first():
-            form.username.errors.append("This username is already taken.")
+            form.username.errors.append(t("auth.username_taken"))
         elif User.query.filter_by(email=email).first():
-            form.email.errors.append("An account with this email already exists.")
+            form.email.errors.append(t("auth.email_taken"))
         else:
-            user = User(full_name=form.full_name.data.strip(), username=username, email=email)
+            user = User(full_name=form.full_name.data.strip(), username=username, email=email,
+                        preferred_language=get_language())
             user.set_password(form.password.data)
             db.session.add(user)
             db.session.commit()
-            flash("Account created! Please log in.", "success")
+            flash(t("auth.account_created"), "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form)
 
@@ -45,12 +47,15 @@ def login():
         user = User.query.filter((func.lower(User.username) == identifier) | (User.email == identifier)).first()
         if user and user.check_password(form.password.data):
             login_user(user)
+            # Restore the language this user chose last time
+            if user.preferred_language in LANGUAGES:
+                session["lang"] = user.preferred_language
             next_page = request.args.get("next", "")
             # Only allow redirects inside this site
             if next_page.startswith("/") and not next_page.startswith("//"):
                 return redirect(next_page)
             return redirect(url_for("main.dashboard"))
-        flash("Invalid username/email or password.", "danger")
+        flash(t("auth.invalid_login"), "danger")
     return render_template("auth/login.html", form=form)
 
 
@@ -58,5 +63,5 @@ def login():
 @login_required
 def logout():
     logout_user()
-    flash("You have been logged out.", "info")
+    flash(t("auth.logged_out"), "info")
     return redirect(url_for("main.home"))

@@ -1,25 +1,25 @@
 {% extends "base.html" %}
 {% from "macros.html" import field %}
-{% block title %}Sign up{% endblock %}
+{% block title %}{{ t('auth.signup_title') }}{% endblock %}
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-md-8 col-lg-5">
+  <div class="col-md-8 col-lg-6 col-xl-5">
     <div class="paw-card p-4 p-md-5 reveal">
       <span class="icon-badge mb-3"><i class="bi bi-person-plus"></i></span>
-      <h1 class="h3">Create your account</h1>
-      <p class="text-muted mb-4">You can add your animals after signing in.</p>
+      <h1 class="h3">{{ t('auth.create_title') }}</h1>
+      <p class="text-muted mb-4">{{ t('auth.signup_text') }}</p>
       <form method="post" novalidate data-testid="register-form">
         {{ form.hidden_tag() }}
-        {{ field(form.full_name, placeholder="e.g. Priya Sharma") }}
-        {{ field(form.username, placeholder="e.g. priya_s") }}
+        {{ field(form.full_name, placeholder=t('auth.name_placeholder')) }}
+        {{ field(form.username, placeholder=t('auth.username_placeholder')) }}
         {{ field(form.email, placeholder="you@example.com") }}
         <div class="row">
           <div class="col-sm-6">{{ field(form.password) }}</div>
           <div class="col-sm-6">{{ field(form.confirm_password) }}</div>
         </div>
-        <button type="submit" class="btn btn-primary w-100 py-2" data-testid="register-submit-button">Create account</button>
+        <button type="submit" class="btn btn-primary w-100 py-2" data-testid="register-submit-button">{{ t('auth.create_button') }}</button>
       </form>
-      <p class="text-center mt-4 mb-0 small">Already registered? <a href="{{ url_for('auth.login') }}" data-testid="go-to-login-link">Log in</a></p>
+      <p class="text-center mt-4 mb-0 small">{{ t('auth.already_registered') }} <a href="{{ url_for('auth.login') }}" data-testid="go-to-login-link">{{ t('nav.login') }}</a></p>
     </div>
   </div>
 </div>

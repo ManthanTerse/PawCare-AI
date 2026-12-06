@@ -4,7 +4,15 @@
  *  2. Prefill the form from a saved animal
  *  3. Image preview + client-side file checks
  *  4. Delete confirmation, loading buttons, history filter
+ *  5. Language switcher that keeps typed form data
+ *
+ * Translated texts come from <script id="i18n-data"> in base.html (keys "js.*").
  */
+
+const I18N = JSON.parse(document.getElementById("i18n-data").textContent);
+function tr(key) {
+  return I18N[key] || key;
+}
 
 // 1 + 2. Breed dropdown that depends on the selected species
 function setupBreedDropdown() {
@@ -59,12 +67,12 @@ function setupImagePreview() {
     const file = input.files[0];
     if (!file) return;
     if (!allowedTypes.includes(file.type)) {
-      errorBox.textContent = "Only JPG, PNG or WEBP images are allowed.";
+      errorBox.textContent = tr("only_images");
       input.value = "";
       return;
     }
     if (file.size > maxBytes) {
-      errorBox.textContent = "File too large. Maximum size is 5 MB.";
+      errorBox.textContent = tr("too_large");
       input.value = "";
       return;
     }
@@ -78,7 +86,7 @@ function setupImagePreview() {
 function setupHelpers() {
   document.querySelectorAll("form.confirm-delete").forEach((form) => {
     form.addEventListener("submit", (event) => {
-      if (!confirm(form.dataset.confirm || "Are you sure?")) event.preventDefault();
+      if (!confirm(form.dataset.confirm || tr("are_you_sure"))) event.preventDefault();
     });
   });
 
@@ -86,7 +94,7 @@ function setupHelpers() {
     button.closest("form").addEventListener("submit", () => {
       setTimeout(() => {
         button.disabled = true;
-        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Working…';
+        button.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>${tr("working")}`;
       }, 0);
     });
   });
@@ -96,14 +104,60 @@ function setupHelpers() {
     search.addEventListener("input", () => {
       const term = search.value.toLowerCase();
       document.querySelectorAll(".history-row").forEach((row) => {
-        row.style.display = row.textContent.toLowerCase().includes(term) ? "" : "none";
+        const text = `${row.textContent} ${row.dataset.search || ""}`.toLowerCase();
+        row.style.display = text.includes(term) ? "" : "none";
       });
     });
   }
 }
 
+// 5. Language switcher: remember what the user typed, reload in the new language, restore it
+const FORM_STATE_KEY = "pawcare-form-state:" + window.location.pathname;
+const SKIPPED_FIELDS = ["password", "file", "hidden", "submit"];
+
+function saveFormState() {
+  const state = {};
+  document.querySelectorAll("main form input, main form select, main form textarea").forEach((field) => {
+    if (!field.name || SKIPPED_FIELDS.includes(field.type)) return;
+    if (field.type === "checkbox" || field.type === "radio") {
+      state[`${field.name}=${field.value}`] = field.checked;
+    } else {
+      state[field.name] = field.value;
+    }
+  });
+  sessionStorage.setItem(FORM_STATE_KEY, JSON.stringify(state));
+}
+
+function restoreFormState() {
+  const saved = sessionStorage.getItem(FORM_STATE_KEY);
+  if (!saved) return;
+  sessionStorage.removeItem(FORM_STATE_KEY);
+  const state = JSON.parse(saved);
+  document.querySelectorAll("main form input, main form select, main form textarea").forEach((field) => {
+    if (!field.name || SKIPPED_FIELDS.includes(field.type)) return;
+    if (field.type === "checkbox" || field.type === "radio") {
+      const key = `${field.name}=${field.value}`;
+      if (key in state) field.checked = state[key];
+    } else if (field.name in state && state[field.name] !== "") {
+      field.value = state[field.name];
+      field.dispatchEvent(new Event("change"));
+    }
+  });
+}
+
+function setupLanguageSwitcher() {
+  const select = document.getElementById("languageSelect");
+  if (!select) return;
+  select.addEventListener("change", () => {
+    saveFormState();
+    window.location.href = select.value; // Flask saves the language, then redirects back here
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  setupLanguageSwitcher();
   setupBreedDropdown();
   setupImagePreview();
   setupHelpers();
+  restoreFormState(); // after the breed list exists, so a saved breed can be selected again
 });

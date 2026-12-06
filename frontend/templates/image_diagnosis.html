@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "macros.html" import disclaimer %}
-{% block title %}Image Diagnosis{% endblock %}
+{% block title %}{{ t('image.title') }}{% endblock %}
 {% block content %}
 <div class="mb-4 reveal">
-  <span class="eyebrow">Image-based diagnosis</span>
-  <h1 class="page-title mt-2">Upload a photo of the affected area</h1>
-  <p class="text-muted">The CNN predicts disease classes only (no breed detection).</p>
+  <span class="eyebrow">{{ t('image.eyebrow') }}</span>
+  <h1 class="page-title mt-2">{{ t('image.heading') }}</h1>
+  <p class="text-muted">{{ t('image.intro') }}</p>
 </div>
 
 {% if model_error %}
@@ -16,8 +16,8 @@
     <form method="post" enctype="multipart/form-data" novalidate class="paw-card p-4" data-testid="image-diagnosis-form">
       {{ form.hidden_tag() }}
       <label class="dropzone" for="imageInput" data-testid="image-dropzone">
-        <img id="imagePreview" class="d-none" alt="Selected image preview" data-testid="image-preview">
-        <div id="dropzoneHint"><i class="bi bi-cloud-arrow-up"></i><b>Click to choose an image</b><small>JPG, PNG or WEBP · max 5 MB</small></div>
+        <img id="imagePreview" class="d-none" alt="{{ t('image.preview_alt') }}" data-testid="image-preview">
+        <div id="dropzoneHint"><i class="bi bi-cloud-arrow-up"></i><b>{{ t('image.choose') }}</b><small>{{ t('image.limits') }}</small></div>
       </label>
       <input type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png,.webp" class="d-none" data-testid="image-file-input">
       <div id="fileError" class="text-danger small mt-2" data-testid="image-client-error"></div>
@@ -29,17 +29,17 @@
         {% for e in form.pet_id.errors %}<div class="alert alert-warning mt-2 mb-0 py-2" data-testid="image-pet-error">{{ e }}</div>{% endfor %}
       </div>
       {% else %}<input type="hidden" name="pet_id" value="0">{% endif %}
-      <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 submit-loading" data-testid="image-submit-button"><i class="bi bi-search-heart me-2"></i>Diagnose image</button>
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 submit-loading" data-testid="image-submit-button"><i class="bi bi-search-heart me-2"></i>{{ t('image.submit') }}</button>
     </form>
   </div>
   <div class="col-lg-5">
     <div class="paw-card p-4 mb-4">
-      <h2 class="h6 text-uppercase text-muted mb-3">Supported by the image dataset</h2>
-      <p class="small mb-2"><b>Species:</b> {{ cnn_meta.species|join(', ') }} · <b>{{ cnn_meta.class_names|length }}</b> disease classes</p>
+      <h2 class="h6 text-uppercase text-muted mb-3">{{ t('image.supported') }}</h2>
+      <p class="small mb-2"><b>{{ t('image.supported_species') }}</b> {% for s in cnn_meta.species %}{{ term('species', s) }}{% if not loop.last %}, {% endif %}{% endfor %} · <b>{{ t('image.classes_count', count=format_number(cnn_meta.class_names|length, 0)) }}</b></p>
       <div class="d-flex flex-wrap gap-1" data-testid="cnn-class-list">
-        {% for c in cnn_meta.class_names %}<span class="badge rounded-pill text-bg-light border">{{ c }}</span>{% endfor %}
+        {% for c in cnn_meta.class_names %}<span class="badge rounded-pill text-bg-light border text-wrap" title="{{ c }}">{{ term('diseases', c) }}</span>{% endfor %}
       </div>
-      <p class="small text-muted mt-3 mb-0">Model test accuracy: <b data-testid="cnn-test-accuracy">{{ '%.1f'|format(cnn_meta.test_metrics.accuracy * 100) }}%</b> on {{ cnn_meta.images_per_split.test }} held-out images.</p>
+      <p class="small text-muted mt-3 mb-0" data-testid="cnn-test-accuracy">{{ t('image.accuracy', accuracy=format_number(cnn_meta.test_metrics.accuracy * 100), count=format_number(cnn_meta.images_per_split.test, 0)) }}</p>
     </div>
     {{ disclaimer() }}
   </div>

@@ -1,42 +1,38 @@
 {% extends "base.html" %}
-{% block title %}AI Chatbot{% endblock %}
+{% block title %}{{ t('chat.title') }}{% endblock %}
 {% block content %}
 <div class="row g-4">
   <div class="col-lg-4 reveal">
-    <span class="eyebrow">AI assistant</span>
-    <h1 class="page-title mt-2">Ask PawCare AI</h1>
-    <p class="text-muted">Animal health questions, symptoms, general care and explanations of your results. English & हिंदी supported.</p>
-    <div class="paw-card p-3 mb-3">
-      <label class="form-label small fw-semibold mb-2">Language</label>
-      <div class="btn-group w-100" role="group" data-testid="language-toggle">
-        <input type="radio" class="btn-check" name="lang" id="langEn" value="en" checked>
-        <label class="btn btn-outline-primary" for="langEn" data-testid="language-en-button">English</label>
-        <input type="radio" class="btn-check" name="lang" id="langHi" value="hi">
-        <label class="btn btn-outline-primary" for="langHi" data-testid="language-hi-button">हिंदी</label>
-      </div>
+    <span class="eyebrow">{{ t('chat.eyebrow') }}</span>
+    <h1 class="page-title mt-2">{{ t('chat.heading') }}</h1>
+    <p class="text-muted">{{ t('chat.intro') }}</p>
+    <div class="paw-card p-3 mb-3" data-testid="chat-language-info">
+      <div class="small"><i class="bi bi-translate me-1 text-primary"></i><b>{{ t('nav.language') }}: {{ LANGUAGES[lang] }}</b></div>
+      <div class="small text-muted mt-1">{{ t('chat.language_info') }}</div>
     </div>
     {% if prediction %}
     <div class="paw-card p-3 mb-3 context-card" data-testid="chat-prediction-context">
-      <small class="text-muted">Discussing result</small>
-      <div class="fw-semibold">{{ prediction.predicted_disease }} · {{ '%.1f'|format(prediction.confidence) }}%</div>
+      <small class="text-muted">{{ t('chat.discussing') }}</small>
+      <div class="fw-semibold">{{ term('diseases', prediction.predicted_disease) }} · {{ format_number(prediction.confidence) }}%</div>
     </div>
     {% endif %}
-    <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>The assistant never gives a confirmed diagnosis or medicine dosages. Always consult a veterinarian.</div>
+    <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>{{ t('chat.safety') }}</div>
   </div>
   <div class="col-lg-8">
     <div class="paw-card chat-shell" data-testid="chat-window">
       <div class="chat-header">
         <span class="brand-badge"><i class="bi bi-robot"></i></span>
-        <div><b>PawCare Assistant</b><br><small class="text-muted" id="providerLabel" data-testid="chat-provider-label">Groq · Hugging Face fallback</small></div>
+        <div><b>{{ t('chat.assistant_name') }}</b><br><small class="text-muted" id="providerLabel" data-testid="chat-provider-label">{{ t('chat.provider_default') }}</small></div>
       </div>
       <div class="chat-messages" id="chatMessages" data-testid="chat-messages">
-        <div class="bubble assistant">Hello {{ current_user.full_name }}! 👋 I'm your PawCare AI assistant. {% if prediction %}Ask me anything about your “{{ prediction.predicted_disease }}” result.{% else %}How can I help your animal today?{% endif %}</div>
+        <div class="bubble assistant">{% if prediction %}{{ t('chat.greeting_result', name=current_user.full_name, disease=term('diseases', prediction.predicted_disease)) }}{% else %}{{ t('chat.greeting', name=current_user.full_name) }}{% endif %}</div>
       </div>
-      <form class="chat-input" id="chatForm" data-testid="chat-form"
-            data-endpoint="{{ url_for('chat.chat_message') }}" data-prediction-id="{{ prediction.id if prediction else '' }}">
-        <button type="button" class="btn btn-mic" id="micButton" title="Speak" data-testid="chat-mic-button"><i class="bi bi-mic-fill"></i></button>
-        <input type="text" class="form-control" id="chatInput" maxlength="2000" placeholder="Type your question…" autocomplete="off" data-testid="chat-input">
-        <button type="submit" class="btn btn-primary px-4" id="sendButton" data-testid="chat-send-button"><i class="bi bi-send-fill"></i></button>
+      <form class="chat-input" id="chatForm" data-testid="chat-form" data-speech-lang="{{ speech_lang }}"
+            data-endpoint="{{ url_for('chat.chat_message') }}" data-prediction-id="{{ prediction.id if prediction else '' }}"
+            data-language-names='{{ LANGUAGES|tojson }}'>
+        <button type="button" class="btn btn-mic" id="micButton" title="{{ t('chat.speak') }}" data-testid="chat-mic-button"><i class="bi bi-mic-fill"></i></button>
+        <input type="text" class="form-control" id="chatInput" maxlength="2000" placeholder="{{ t('chat.placeholder') }}" autocomplete="off" data-testid="chat-input">
+        <button type="submit" class="btn btn-primary px-4" id="sendButton" data-testid="chat-send-button" aria-label="{{ t('chat.placeholder') }}"><i class="bi bi-send-fill"></i></button>
       </form>
       <div class="px-3 pb-2 small text-muted" id="micStatus" data-testid="chat-mic-status"></div>
     </div>

@@ -115,8 +115,8 @@ def test_hindi_pdf_report_download(logged_in_client):
         "pet_id": 0, "species": "Dog", "breed": meta["breeds_by_species"]["Dog"][0], "gender": "Male",
         "age": 4, "weight": 20, "duration_days": 3, "body_temperature": 39.8, "heart_rate": 110,
         "symptoms": ["Fever", "Vomiting"]})
-    with patch("pawcare.routes.history.translate_report_texts", return_value={"Dog": "कुत्ता"}):
+    with patch("pawcare.services.language_service.load_terms", return_value={"Dog": "कुत्ता"}):
         pdf = logged_in_client.get(response.headers["Location"] + "/pdf?lang=hi")
     assert pdf.status_code == 200
     assert pdf.data.startswith(b"%PDF")
-    assert "Hindi" in pdf.headers["Content-Disposition"]
+    assert "_hi.pdf" in pdf.headers["Content-Disposition"]

@@ -1,14 +1,34 @@
 """Home page, dashboard, pet records and contact page."""
 
-from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
 from ..extensions import db
 from ..forms import ContactForm, PetForm
 from ..models import Pet, Prediction
 from ..services.email_service import EmailNotConfiguredError, send_contact_email
+from ..services.language_service import LANGUAGES, t
 
 bp = Blueprint("main", __name__)
+
+
+@bp.route("/language/<code>")
+def set_language(code):
+    """
+    Navbar language switcher: save the choice and go back to the same page.
+
+    Saved in the session for everyone, and in User.preferred_language for
+    logged-in users so it comes back at the next login.
+    """
+    if code in LANGUAGES:
+        session["lang"] = code
+        if current_user.is_authenticated:
+            current_user.preferred_language = code
+            db.session.commit()
+    next_page = request.args.get("next", "")
+    if not next_page.startswith("/") or next_page.startswith("//"):
+        next_page = url_for("main.home")
+    return redirect(next_page)
 
 
 @bp.route("/")
@@ -41,10 +61,10 @@ def add_pet():
                   gender=form.gender.data or None, weight=form.weight.data)
         db.session.add(pet)
         db.session.commit()
-        flash(f"{pet.name} was added to your animals.", "success")
+        flash(t("dashboard.pet_added", name=pet.name), "success")
     else:
         errors = "; ".join(f"{getattr(form, name).label.text}: {msgs[0]}" for name, msgs in form.errors.items())
-        flash(f"Could not save the animal. {errors}", "danger")
+        flash(f"{t('dashboard.pet_not_saved')} {errors}", "danger")
     return redirect(url_for("main.dashboard") + "#pets")
 
 
@@ -55,7 +75,7 @@ def delete_pet(pet_id):
     Prediction.query.filter_by(pet_id=pet.id, user_id=current_user.id).update({"pet_id": None})
     db.session.delete(pet)
     db.session.commit()
-    flash("Animal record deleted.", "info")
+    flash(t("dashboard.pet_deleted"), "info")
     return redirect(url_for("main.dashboard") + "#pets")
 
 
@@ -68,10 +88,12 @@ def contact():
     if form.validate_on_submit():
         try:
             send_contact_email(form.name.data.strip(), form.email.data.strip(), form.message.data.strip())
-            flash("Thank you! Your message has been sent to the PawCare AI team.", "success")
+            flash(t("contact.sent"), "success")
             return redirect(url_for("main.contact"))
         except EmailNotConfiguredError as error:
-            flash(str(error), "danger")
+            current_app.logger.error("Contact e-mail not configured: %s", error)
+            flash(t("contact.not_configured"), "danger")
         except Exception:
-            flash("Sorry, the message could not be sent right now. Please try again later.", "danger")
+            current_app.logger.exception("Contact e-mail could not be sent")
+            flash(t("contact.failed"), "danger")
     return render_template("contact.html", form=form)

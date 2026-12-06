@@ -3,7 +3,9 @@
  *
  * Sends the message to Flask with fetch(); Flask calls Groq/Hugging Face
  * through LangChain and returns {reply, provider}. API keys never reach the
- * browser. Voice input uses the Web Speech API when the browser supports it.
+ * browser. Voice input uses the Web Speech API when the browser supports it,
+ * in the site language (en-IN / hi-IN / mr-IN).
+ * tr() comes from main.js (translated texts).
  */
 
 const chatForm = document.getElementById("chatForm");
@@ -16,10 +18,7 @@ const providerLabel = document.getElementById("providerLabel");
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
 const conversation = []; // [{role: "user"|"assistant", content}]
-
-function selectedLanguage() {
-  return document.querySelector('input[name="lang"]:checked').value;
-}
+const languageNames = JSON.parse(chatForm.dataset.languageNames);
 
 function addBubble(text, role, provider) {
   const bubble = document.createElement("div");
@@ -29,7 +28,7 @@ function addBubble(text, role, provider) {
   if (provider) {
     const tag = document.createElement("span");
     tag.className = "provider";
-    tag.textContent = `via ${provider}`;
+    tag.textContent = `${tr("via")} ${provider}`;
     bubble.appendChild(tag);
   }
   chatMessages.appendChild(bubble);
@@ -57,7 +56,6 @@ async function sendMessage(text) {
       headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
       body: JSON.stringify({
         message: text,
-        language: selectedLanguage(),
         history: conversation.slice(-10),
         prediction_id: chatForm.dataset.predictionId || null,
       }),
@@ -65,15 +63,17 @@ async function sendMessage(text) {
     const data = await response.json();
     typing.remove();
     if (!response.ok) {
-      addBubble(data.error || "Something went wrong. Please try again.", "error");
+      addBubble(data.error || tr("chat_error"), "error");
       return;
     }
     conversation.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
     addBubble(data.reply, "assistant", data.provider);
-    providerLabel.textContent = `Answered by ${data.provider}`;
+    let label = `${tr("answered_by")}: ${data.provider}`;
+    if (data.detected_language) label += ` · ${tr("detected")}: ${languageNames[data.detected_language]}`;
+    providerLabel.textContent = label;
   } catch (error) {
     typing.remove();
-    addBubble("Network error – please check your connection and try again.", "error");
+    addBubble(tr("network_error"), "error");
   } finally {
     sendButton.disabled = false;
     chatInput.focus();
@@ -92,8 +92,8 @@ chatForm.addEventListener("submit", (event) => {
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (!SpeechRecognition) {
   micButton.disabled = true;
-  micButton.title = "Voice input is not supported in this browser";
-  micStatus.textContent = "Voice input isn't supported in this browser – please type instead.";
+  micButton.title = tr("mic_unsupported");
+  micStatus.textContent = tr("mic_unsupported");
 } else {
   const recognition = new SpeechRecognition();
   recognition.interimResults = true;
@@ -101,12 +101,15 @@ if (!SpeechRecognition) {
 
   micButton.addEventListener("click", () => {
     if (listening) { recognition.stop(); return; }
-    recognition.lang = selectedLanguage() === "hi" ? "hi-IN" : "en-IN";
+    recognition.lang = chatForm.dataset.speechLang; // en-IN, hi-IN or mr-IN
     recognition.start();
   });
-  recognition.onstart = () => { listening = true; micButton.classList.add("listening"); micStatus.textContent = "Listening… speak now"; };
+  recognition.onstart = () => { listening = true; micButton.classList.add("listening"); micStatus.textContent = tr("listening"); };
   recognition.onend = () => { listening = false; micButton.classList.remove("listening"); micStatus.textContent = ""; };
-  recognition.onerror = (event) => { micStatus.textContent = `Voice input error: ${event.error}. You can type instead.`; };
+  recognition.onerror = (event) => {
+    // "language-not-supported" = the browser has no speech model for hi-IN / mr-IN
+    micStatus.textContent = event.error === "language-not-supported" ? tr("mic_lang_unsupported") : `${tr("mic_error")} (${event.error})`;
+  };
   recognition.onresult = (event) => {
     chatInput.value = Array.from(event.results).map((result) => result[0].transcript).join("");
   };

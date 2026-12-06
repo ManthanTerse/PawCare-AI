@@ -1,34 +1,33 @@
 {% extends "base.html" %}
-{% block title %}History{% endblock %}
+{% block title %}{{ t('history.title') }}{% endblock %}
 {% block content %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 reveal">
   <div>
-    <span class="eyebrow">Prediction history</span>
-    <h1 class="page-title mt-2">Your past predictions</h1>
-    <p class="text-muted mb-0">Only you can see these records.</p>
+    <span class="eyebrow">{{ t('history.eyebrow') }}</span>
+    <h1 class="page-title mt-2">{{ t('history.heading') }}</h1>
+    <p class="text-muted mb-0">{{ t('history.private') }}</p>
   </div>
-  <input type="search" class="form-control history-search" placeholder="Filter by disease or species…" id="historySearch" data-testid="history-search-input">
+  <input type="search" class="form-control history-search" placeholder="{{ t('history.filter') }}" id="historySearch" data-testid="history-search-input">
 </div>
 {% if predictions %}
 <div class="paw-card p-0 overflow-hidden">
   <div class="table-responsive">
     <table class="table paw-table align-middle mb-0" data-testid="history-table">
-      <thead><tr><th>Date</th><th>Type</th><th>Animal</th><th>Predicted disease</th><th>Probability</th><th class="text-end">Actions</th></tr></thead>
+      <thead><tr><th>{{ t('history.col_date') }}</th><th>{{ t('history.col_type') }}</th><th>{{ t('history.col_animal') }}</th><th>{{ t('history.col_disease') }}</th><th>{{ t('history.col_probability') }}</th><th class="text-end">{{ t('history.col_actions') }}</th></tr></thead>
       <tbody>
         {% for p in predictions %}
-        <tr data-testid="history-row-{{ p.id }}" class="history-row">
-          <td class="small">{{ p.created_at.strftime('%d %b %Y') }}<br><span class="text-muted">{{ p.created_at.strftime('%H:%M') }}</span></td>
-          <td><span class="type-pill {{ p.prediction_type }}">{{ 'Symptoms' if p.prediction_type == 'form' else 'Image' }}</span></td>
-          <td>{{ p.species or '—' }}{% if p.breed %}<br><small class="text-muted">{{ p.breed }}</small>{% endif %}{% if p.pet %}<br><small class="text-muted">{{ p.pet.name }}</small>{% endif %}</td>
-          <td class="fw-semibold">{{ p.predicted_disease }}</td>
-          <td class="mono">{{ '%.1f'|format(p.confidence) }}%</td>
+        <tr data-testid="history-row-{{ p.id }}" class="history-row" data-search="{{ p.predicted_disease }} {{ p.species }}">
+          <td class="small text-nowrap">{{ format_date(p.created_at, 'd MMM y') }}<br><span class="text-muted">{{ format_date(p.created_at, 'HH:mm') }}</span></td>
+          <td><span class="type-pill {{ p.prediction_type }}">{{ t('common.symptoms') if p.prediction_type == 'form' else t('common.image') }}</span></td>
+          <td>{{ term('species', p.species) or '—' }}{% if p.breed %}<br><small class="text-muted">{{ p.breed }}</small>{% endif %}{% if p.pet %}<br><small class="text-muted">{{ p.pet.name }}</small>{% endif %}</td>
+          <td class="fw-semibold">{{ term('diseases', p.predicted_disease) }}</td>
+          <td class="mono">{{ format_number(p.confidence) }}%</td>
           <td class="text-end text-nowrap">
-            <a href="{{ url_for('history.view_prediction', prediction_id=p.id) }}" class="btn btn-sm btn-outline-primary" data-testid="view-prediction-{{ p.id }}-button">View</a>
-            <a href="{{ url_for('history.download_pdf', prediction_id=p.id) }}" class="btn btn-sm btn-outline-secondary" title="PDF (English)" data-testid="pdf-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i> EN</a>
-            <a href="{{ url_for('history.download_pdf', prediction_id=p.id, lang='hi') }}" class="btn btn-sm btn-outline-secondary" title="PDF (हिंदी)" data-testid="pdf-hindi-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i> हिं</a>
-            <form method="post" action="{{ url_for('history.delete_prediction', prediction_id=p.id) }}" class="d-inline confirm-delete" data-confirm="Delete this prediction?">
+            <a href="{{ url_for('history.view_prediction', prediction_id=p.id) }}" class="btn btn-sm btn-outline-primary" data-testid="view-prediction-{{ p.id }}-button">{{ t('common.view') }}</a>
+            <a href="{{ url_for('history.download_pdf', prediction_id=p.id, lang=lang) }}" class="btn btn-sm btn-outline-secondary" title="{{ t('result.pdf_current', language=LANGUAGES[lang]) }}" data-testid="pdf-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            <form method="post" action="{{ url_for('history.delete_prediction', prediction_id=p.id) }}" class="d-inline confirm-delete" data-confirm="{{ t('history.delete_confirm') }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-outline-danger" data-testid="delete-prediction-{{ p.id }}-button" aria-label="Delete"><i class="bi bi-trash"></i></button>
+              <button class="btn btn-sm btn-outline-danger" data-testid="delete-prediction-{{ p.id }}-button" aria-label="{{ t('common.delete') }}"><i class="bi bi-trash"></i></button>
             </form>
           </td>
         </tr>
@@ -38,7 +37,7 @@
   </div>
 </div>
 {% else %}
-<div class="paw-card empty-state p-5" data-testid="history-empty-message"><i class="bi bi-inbox"></i><p>No predictions yet.</p>
-  <a href="{{ url_for('prediction.predict_form') }}" class="btn btn-primary" data-testid="history-start-prediction-button">Make your first prediction</a></div>
+<div class="paw-card empty-state p-5" data-testid="history-empty-message"><i class="bi bi-inbox"></i><p>{{ t('history.empty') }}</p>
+  <a href="{{ url_for('prediction.predict_form') }}" class="btn btn-primary" data-testid="history-start-prediction-button">{{ t('history.first') }}</a></div>
 {% endif %}
 {% endblock %}
