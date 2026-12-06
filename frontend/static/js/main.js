@@ -138,8 +138,8 @@ function restoreFormState() {
     if (field.type === "checkbox" || field.type === "radio") {
       const key = `${field.name}=${field.value}`;
       if (key in state) field.checked = state[key];
-    } else if (field.name in state && state[field.name] !== "") {
-      field.value = state[field.name];
+    } else if (field.name in state) {
+      field.value = state[field.name]; // also restores fields the user deliberately cleared
       field.dispatchEvent(new Event("change"));
     }
   });

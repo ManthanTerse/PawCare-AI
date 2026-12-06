@@ -7,6 +7,7 @@
  * in the site language (en-IN / hi-IN / mr-IN).
  * tr() comes from main.js (translated texts).
  */
+/* global tr */
 
 const chatForm = document.getElementById("chatForm");
 const chatInput = document.getElementById("chatInput");

@@ -7,7 +7,7 @@ Frontend -> Flask connection:
     `X-CSRFToken` header. Flask answers with {reply, provider}.
 """
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, request, session
 from flask_login import current_user, login_required
 
 from ..models import Prediction
@@ -52,8 +52,8 @@ def chat_message():
         return jsonify(error=t("chat.too_long", max=MAX_MESSAGE_LENGTH)), 400
 
     history = data.get("history") if isinstance(data.get("history"), list) else []
-    # Navbar language (session) wins; with English selected the message language is auto-detected
-    language, detected_language = reply_language(get_language(), message)
+    # The navbar choice (session "lang") wins; with no choice made yet the message language is auto-detected
+    language, detected_language = reply_language(get_language(), message, chosen_explicitly="lang" in session)
 
     prediction_context = None
     if data.get("prediction_id"):

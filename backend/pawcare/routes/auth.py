@@ -63,5 +63,6 @@ def login():
 @login_required
 def logout():
     logout_user()
+    session.pop("lang", None)  # the next person on this browser starts in English again
     flash(t("auth.logged_out"), "info")
     return redirect(url_for("main.home"))

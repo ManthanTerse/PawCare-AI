@@ -204,8 +204,8 @@ need no extra compile step (`pybabel compile`), and the same file is easy to che
 **Chatbot language** (`notebooks/language_model.ipynb`): NLTK tokenises the text, a small TensorFlow model
 (character n-grams) detects en / hi / mr. It was trained on NLTK's built-in `indian` corpus (Hindi + Marathi
 sentences) and the `brown` corpus (English) – **98.9 % accuracy** on held-out sentences. Flask loads it once at
-startup. If the navbar language is Hindi or Marathi, the reply is always in that language; with English selected
-the detected language is used, and the LLM is told e.g. *"Reply only in Marathi"*. Limitation: Hindi/Marathi typed
+startup. If the user picked a language in the navbar, the reply is always in that language; until a language is
+chosen, the detected language is used, and the LLM is told e.g. *"Reply only in Marathi"*. Limitation: Hindi/Marathi typed
 in English letters is detected as English. Voice input uses `en-IN`, `hi-IN` or `mr-IN`; if the browser has no
 speech model for a language, a clear message is shown and typing still works.
 

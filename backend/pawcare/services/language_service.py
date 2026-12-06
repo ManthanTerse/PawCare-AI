@@ -199,14 +199,15 @@ def detect_language(text):
     return None if DEVANAGARI_LETTERS.search(str(text)) else DEFAULT_LANGUAGE
 
 
-def reply_language(site_language, message):
+def reply_language(site_language, message, chosen_explicitly=False):
     """
     Which language the chatbot must answer in.
 
-    The navbar choice wins when it is Hindi or Marathi. With English selected
-    (the default) we auto-detect, so a Marathi message still gets a Marathi reply.
+    If the user picked a language in the navbar, that choice always wins.
+    Only when no language was ever chosen (English by default) do we
+    auto-detect, so a Marathi message still gets a Marathi reply.
     """
-    if site_language != DEFAULT_LANGUAGE:
+    if chosen_explicitly or site_language != DEFAULT_LANGUAGE:
         return site_language, None
     detected = detect_language(message)
     return (detected or DEFAULT_LANGUAGE), detected

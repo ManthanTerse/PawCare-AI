@@ -37,9 +37,14 @@ class DiseasePredictor:
             self.metadata = json.load(handle)
 
     def medicine_for(self, disease, species=None):
-        """Medicine guide from the CSV for this species (falls back to any species), or None."""
-        per_species = self.metadata.get("medicine_by_species_disease", {})
-        return per_species.get(f"{species}|{disease}") or self.metadata["medicine_by_disease"].get(disease)
+        """
+        Medicine guide from the CSV, or None.
+
+        With a species we ONLY use that species' guide (a cat dose must never be shown for a dog).
+        """
+        if species:
+            return self.metadata.get("medicine_by_species_disease", {}).get(f"{species}|{disease}")
+        return self.metadata["medicine_by_disease"].get(disease)
 
     def predict_top_diseases(self, form_values, top_k=5):
         """

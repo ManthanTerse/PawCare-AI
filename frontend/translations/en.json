@@ -240,7 +240,7 @@
   "chat.eyebrow": "AI assistant",
   "chat.heading": "Ask PawCare AI",
   "chat.intro": "Animal health questions, symptoms, general care and explanations of your results. English, हिन्दी and मराठी supported.",
-  "chat.language_info": "Replies follow the site language chosen in the top menu. With English selected, the assistant detects the language of each message automatically.",
+  "chat.language_info": "Replies follow the language you choose in the top menu. Until you choose one, the assistant detects the language of each message automatically.",
   "chat.discussing": "Discussing result",
   "chat.safety": "The assistant never gives a confirmed diagnosis or medicine dosages. Always consult a veterinarian.",
   "chat.assistant_name": "PawCare Assistant",
