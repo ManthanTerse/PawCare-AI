@@ -23,22 +23,27 @@
     "Worm Infection in Cat",
     "Worm Infection in Dog"
   ],
-  "image_size": 128,
-  "preprocessing": "RGB, resized to 128x128, raw 0-255 pixels (rescaling is inside the model)",
+  "image_size": 224,
+  "base_model": "MobileNetV2 pretrained on ImageNet (transfer learning + fine-tuning)",
+  "preprocessing": "RGB, resized to 224x224, raw 0-255 pixels (rescaling is inside the model)",
   "species": [
     "Cat",
     "Dog"
   ],
   "test_metrics": {
-    "accuracy": 0.22709163346613545,
-    "precision_weighted": 0.2481058027460652,
-    "recall_weighted": 0.22709163346613545,
-    "f1_weighted": 0.21399716937516353
+    "accuracy": 0.4860557768924303,
+    "precision_weighted": 0.4966650248171223,
+    "recall_weighted": 0.4860557768924303,
+    "f1_weighted": 0.47360371132252516
   },
+  "baseline_scratch_cnn_test_accuracy": 0.227,
   "images_per_split": {
     "train": 1234,
     "validation": 251,
     "test": 251
   },
-  "epochs_trained": 51
+  "epochs_trained": {
+    "head": 30,
+    "fine_tune": 11
+  }
 }

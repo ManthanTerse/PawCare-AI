@@ -24,7 +24,8 @@
           <td class="mono">{{ '%.1f'|format(p.confidence) }}%</td>
           <td class="text-end text-nowrap">
             <a href="{{ url_for('history.view_prediction', prediction_id=p.id) }}" class="btn btn-sm btn-outline-primary" data-testid="view-prediction-{{ p.id }}-button">View</a>
-            <a href="{{ url_for('history.download_pdf', prediction_id=p.id) }}" class="btn btn-sm btn-outline-secondary" data-testid="pdf-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i></a>
+            <a href="{{ url_for('history.download_pdf', prediction_id=p.id) }}" class="btn btn-sm btn-outline-secondary" title="PDF (English)" data-testid="pdf-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i> EN</a>
+            <a href="{{ url_for('history.download_pdf', prediction_id=p.id, lang='hi') }}" class="btn btn-sm btn-outline-secondary" title="PDF (हिंदी)" data-testid="pdf-hindi-prediction-{{ p.id }}-button"><i class="bi bi-file-earmark-pdf"></i> हिं</a>
             <form method="post" action="{{ url_for('history.delete_prediction', prediction_id=p.id) }}" class="d-inline confirm-delete" data-confirm="Delete this prediction?">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button class="btn btn-sm btn-outline-danger" data-testid="delete-prediction-{{ p.id }}-button" aria-label="Delete"><i class="bi bi-trash"></i></button>

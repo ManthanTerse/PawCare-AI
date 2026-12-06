@@ -102,3 +102,21 @@ def test_pdf_report_download(logged_in_client):
     pdf = logged_in_client.get(response.headers["Location"] + "/pdf")
     assert pdf.status_code == 200
     assert pdf.data.startswith(b"%PDF")
+
+
+@pytest.mark.skipif(not pdf_service.xelatex_available(), reason="xelatex (TeX Live) not installed - needed for Hindi PDFs")
+@pytest.mark.skipif(ml_missing, reason="ML model missing")
+def test_hindi_pdf_report_download(logged_in_client):
+    """Hindi report uses xelatex; the AI translation is replaced by a fake one."""
+    from unittest.mock import patch
+
+    meta = ml_service.get_disease_predictor().metadata
+    response = logged_in_client.post("/predict", data={
+        "pet_id": 0, "species": "Dog", "breed": meta["breeds_by_species"]["Dog"][0], "gender": "Male",
+        "age": 4, "weight": 20, "duration_days": 3, "body_temperature": 39.8, "heart_rate": 110,
+        "symptoms": ["Fever", "Vomiting"]})
+    with patch("pawcare.routes.history.translate_report_texts", return_value={"Dog": "कुत्ता"}):
+        pdf = logged_in_client.get(response.headers["Location"] + "/pdf?lang=hi")
+    assert pdf.status_code == 200
+    assert pdf.data.startswith(b"%PDF")
+    assert "Hindi" in pdf.headers["Content-Disposition"]

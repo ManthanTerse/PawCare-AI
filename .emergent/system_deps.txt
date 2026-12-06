@@ -1,6 +1,8 @@
+fonts-noto-core=20201225-1
 lmodern=2.005-1
 postgresql=15+248+deb12u2
 texlive-fonts-recommended=2022.20230122-3
 texlive-latex-base=2022.20230122-3
 texlive-latex-extra=2022.20230122-4
 texlive-latex-recommended=2022.20230122-3
+texlive-xetex=2022.20230122-3

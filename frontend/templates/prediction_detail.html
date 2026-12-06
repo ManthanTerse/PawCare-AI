@@ -10,7 +10,8 @@
     <p class="text-muted mb-0">{{ 'Symptom form · ML model' if prediction.prediction_type == 'form' else 'Image · CNN model' }} · {{ prediction.created_at.strftime('%d %b %Y, %H:%M') }} UTC</p>
   </div>
   <div class="d-flex gap-2 flex-wrap">
-    <a href="{{ url_for('history.download_pdf', prediction_id=prediction.id) }}" class="btn btn-primary" data-testid="download-pdf-button"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+    <a href="{{ url_for('history.download_pdf', prediction_id=prediction.id) }}" class="btn btn-primary" data-testid="download-pdf-button"><i class="bi bi-file-earmark-pdf me-1"></i>PDF (English)</a>
+    <a href="{{ url_for('history.download_pdf', prediction_id=prediction.id, lang='hi') }}" class="btn btn-primary" data-testid="download-pdf-hindi-button"><i class="bi bi-file-earmark-pdf me-1"></i>PDF (हिंदी)</a>
     <a href="{{ url_for('chat.chat_page', prediction_id=prediction.id) }}" class="btn btn-outline-primary" data-testid="ask-ai-about-result-button"><i class="bi bi-chat-heart me-1"></i>Ask AI about this</a>
   </div>
 </div>

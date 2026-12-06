@@ -2,10 +2,10 @@
 # Re-installs system tools (PostgreSQL + TeX Live) in the Emergent workspace
 # if the container was reset, then starts PostgreSQL. Safe to run many times.
 set -e
-if ! command -v pdflatex >/dev/null || [ ! -d /usr/lib/postgresql ]; then
+if ! command -v pdflatex >/dev/null || ! command -v xelatex >/dev/null || [ ! -d /usr/lib/postgresql ]; then
   apt-get update -qq
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq postgresql texlive-latex-base \
-    texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern
+    texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern texlive-xetex fonts-freefont-ttf
 fi
 PG_CTL=$(ls /usr/lib/postgresql/*/bin/pg_ctl | tail -1)
 PG_BIN=$(dirname "$PG_CTL")

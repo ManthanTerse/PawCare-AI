@@ -14,11 +14,15 @@ User choices: CSV uploaded; image dataset Kaggle smadive/pet-disease-images; Pos
 ## Implemented (2026-12-06)
 - Auth (signup→login→dashboard), dashboard stats, pets CRUD, form prediction (top 5 by %, species-filtered, per-species medicine guide), image diagnosis (preview, validation, species-constrained when pet linked), history (view/filter/delete), PDF reports, chatbot (Groq working; HF fallback wired), contact via SMTP, notebooks executed, drawio diagrams, 20/20 pytest pass.
 
+## Iteration 2 (2026-12-06)
+- CNN replaced by MobileNetV2 transfer learning (224px, head + fine-tune): test acc 48.6% (was 22.7%)
+- Hindi PDF reports (?lang=hi): xelatex + FreeSans, Hindi labels/disclaimer, AI translation (Groq→HF) of disease/symptom/medicine text with English original shown
+- Re-requested SMTP credentials
+
 ## Known issues
 - Hugging Face account returns 402 (no credits) – fallback won't answer until credits added
 - SMTP credentials entered look invalid (username not an email, password not 16-char Gmail app password)
 
 ## Backlog
-- P1: Transfer-learning CNN (MobileNetV2) for better image accuracy
 - P1: Server-side session revocation, Secure cookie flag, case-insensitive unique username index
 - P2: Vet clinic map, chatbot output safety filter, keyboard-accessible upload

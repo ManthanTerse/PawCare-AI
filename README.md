@@ -74,7 +74,10 @@ browser to the Flask app. You can ignore them when running locally.)
 
 CatBoost was selected because its F1 is within 0.05 of the best and its probabilities are far more trustworthy
 (the app shows % probabilities). Accuracy is limited by the small dataset (≈6 rows per disease).
-CNN results are printed in `notebooks/cnn_model.ipynb` and saved in `models/cnn_metadata.json`.
+**Image model (CNN):** transfer learning with **MobileNetV2** pretrained on ImageNet (frozen head training,
+then fine-tuning the top 40 layers) reaches **48.6 % test accuracy** (weighted F1 0.474) on 251 held-out
+images across 22 classes – up from **22.7 %** for the first CNN trained from scratch (chance = 4.5 %).
+Full metrics and the confusion matrix are in `notebooks/cnn_model.ipynb` / `models/cnn_metadata.json`.
 
 ---
 
@@ -83,10 +86,15 @@ CNN results are printed in `notebooks/cnn_model.ipynb` and saved in `models/cnn_
 ### 3.1 Install the required software
 * **Python 3.11** – https://www.python.org/downloads/
 * **PostgreSQL 15+** – https://www.postgresql.org/download/
-* **TeX Live** (for PDF reports, provides `pdflatex`)
-  * Ubuntu/Debian: `sudo apt install texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern`
-  * Windows: MiKTeX (https://miktex.org) or TeX Live · macOS: MacTeX (https://tug.org/mactex/)
-  * Check: `pdflatex --version`
+* **TeX Live** (for PDF reports, provides `pdflatex`, and `xelatex` for Hindi reports)
+  * Ubuntu/Debian: `sudo apt install texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern texlive-xetex fonts-freefont-ttf`
+  * Windows: MiKTeX (https://miktex.org) or TeX Live · macOS: MacTeX (https://tug.org/mactex/) – also install the free **FreeSans** font (GNU FreeFont) for Hindi
+  * Check: `pdflatex --version` and `xelatex --version`
+
+> **Why two compilers?** `pdflatex` cannot draw Hindi (Devanagari) letters. English reports use `pdflatex`;
+> Hindi reports use the same PyLaTeX code compiled with `xelatex` (also part of TeX Live). Disease names,
+> symptoms and medicine text are translated with the Groq/Hugging Face chatbot providers; the original English
+> text is always printed next to the translation, and doses/drug names are kept unchanged.
 
 ### 3.2 Create a virtual environment and install requirements
 ```bash
