@@ -1,0 +1,21 @@
+{# Reusable form field: label + input + error message #}
+{% macro field(f, type=None, placeholder='', tid=None) %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {% if f.type == 'SelectField' %}
+    {{ f(class="form-select" + (" is-invalid" if f.errors else ""), **{'data-testid': tid or (f.name ~ '-select')}) }}
+  {% elif f.type == 'TextAreaField' %}
+    {{ f(class="form-control" + (" is-invalid" if f.errors else ""), rows=5, placeholder=placeholder, **{'data-testid': tid or (f.name ~ '-input')}) }}
+  {% else %}
+    {{ f(class="form-control" + (" is-invalid" if f.errors else ""), placeholder=placeholder, **{'data-testid': tid or (f.name ~ '-input')}) }}
+  {% endif %}
+  {% for error in f.errors %}<div class="invalid-feedback d-block" data-testid="{{ f.name }}-error">{{ error }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro disclaimer() %}
+<div class="disclaimer-box" data-testid="medical-disclaimer">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <div><b>Medical disclaimer.</b> PawCare AI provides AI-generated, educational predictions only. It is NOT a confirmed veterinary diagnosis and must not replace examination by a licensed veterinarian. Medicine suggestions come from the training dataset and must only be used under veterinary supervision.</div>
+</div>
+{% endmacro %}

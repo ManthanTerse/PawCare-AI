@@ -1,0 +1,78 @@
+"""
+Image-based diagnosis service (TensorFlow / Keras CNN).
+
+The CNN is trained in `notebooks/cnn_model.ipynb` and saved as
+`models/animal_disease_cnn.h5`. TensorFlow is imported only when the first
+image is diagnosed, so the website starts fast. The model is then cached.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, UnidentifiedImageError
+
+MODELS_DIR = Path(__file__).resolve().parents[3] / "models"
+CNN_MODEL_FILE = MODELS_DIR / "animal_disease_cnn.h5"
+CNN_METADATA_FILE = MODELS_DIR / "cnn_metadata.json"
+
+_cached_classifier = None
+
+
+class CnnNotReadyError(Exception):
+    """Raised when the CNN model files are missing."""
+
+
+class InvalidImageError(Exception):
+    """Raised when the uploaded file is not a readable image."""
+
+
+def load_rgb_image(file_path_or_stream):
+    """Open an image and convert it to RGB. Raises InvalidImageError if unreadable."""
+    try:
+        image = Image.open(file_path_or_stream)
+        image.verify()  # detects broken / fake image files
+        if hasattr(file_path_or_stream, "seek"):
+            file_path_or_stream.seek(0)
+        return Image.open(file_path_or_stream).convert("RGB")
+    except (UnidentifiedImageError, OSError, SyntaxError) as error:
+        raise InvalidImageError("The uploaded file is not a valid image.") from error
+
+
+class ImageDiseaseClassifier:
+    """Wraps the saved Keras CNN and its class names."""
+
+    def __init__(self, model_file, metadata_file):
+        from tensorflow import keras  # heavy import, done only once
+
+        self.model = keras.models.load_model(model_file, compile=False)
+        with open(metadata_file, encoding="utf-8") as handle:
+            self.metadata = json.load(handle)
+        self.class_names = self.metadata["class_names"]
+        self.image_size = int(self.metadata["image_size"])
+
+    def preprocess(self, rgb_image):
+        """Resize like in training. Pixels stay 0-255 (rescaling is inside the model)."""
+        resized = rgb_image.resize((self.image_size, self.image_size))
+        return np.expand_dims(np.asarray(resized, dtype=np.float32), axis=0)
+
+    def predict_top_diseases(self, rgb_image, top_k=3):
+        """Return [{"disease", "probability" (0-100)}] sorted by probability."""
+        probabilities = self.model.predict(self.preprocess(rgb_image), verbose=0)[0]
+        best_indexes = np.argsort(probabilities)[::-1][:top_k]
+        return [
+            {"disease": self.class_names[i], "probability": round(float(probabilities[i]) * 100, 2)}
+            for i in best_indexes
+        ]
+
+
+def get_image_classifier():
+    """Load the CNN once and reuse it."""
+    global _cached_classifier
+    if _cached_classifier is None:
+        if not CNN_MODEL_FILE.exists() or not CNN_METADATA_FILE.exists():
+            raise CnnNotReadyError(
+                "The CNN model is missing. Run notebooks/cnn_model.ipynb to create "
+                "models/animal_disease_cnn.h5 and models/cnn_metadata.json.")
+        _cached_classifier = ImageDiseaseClassifier(CNN_MODEL_FILE, CNN_METADATA_FILE)
+    return _cached_classifier

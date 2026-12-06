@@ -1,0 +1,44 @@
+{
+  "class_names": [
+    "Dental Disease in Cat",
+    "Dental Disease in Dog",
+    "Distemper in Dog",
+    "Ear Mites in Cat",
+    "Eye Infection in Cat",
+    "Eye Infection in Dog",
+    "Feline Leukemia",
+    "Feline Panleukopenia",
+    "Fungal Infection in Cat",
+    "Fungal Infection in Dog",
+    "Hot Spots in Dog",
+    "Kennel Cough in Dog",
+    "Mange in Dog",
+    "Parvovirus in Dog",
+    "Ringworm in Cat",
+    "Scabies in Cat",
+    "Skin Allergy in Cat",
+    "Skin Allergy in Dog",
+    "Tick Infestation in Dog",
+    "Urinary Tract Infection in Cat",
+    "Worm Infection in Cat",
+    "Worm Infection in Dog"
+  ],
+  "image_size": 128,
+  "preprocessing": "RGB, resized to 128x128, raw 0-255 pixels (rescaling is inside the model)",
+  "species": [
+    "Cat",
+    "Dog"
+  ],
+  "test_metrics": {
+    "accuracy": 0.22709163346613545,
+    "precision_weighted": 0.2481058027460652,
+    "recall_weighted": 0.22709163346613545,
+    "f1_weighted": 0.21399716937516353
+  },
+  "images_per_split": {
+    "train": 1234,
+    "validation": 251,
+    "test": 251
+  },
+  "epochs_trained": 51
+}

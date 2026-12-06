@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block main_class %}{% endblock %}
+{% block flash_wrap %}container pt-4{% endblock %}
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 reveal">
+        <span class="eyebrow" data-testid="hero-eyebrow"><i class="bi bi-stars me-1"></i>AI for animal health</span>
+        <h1 class="display-title mt-3" data-testid="hero-title">Early answers for the animals you care for.</h1>
+        <p class="lead text-muted mt-3">PawCare AI predicts likely diseases from symptoms or a photo, explains results with an AI assistant and creates a PDF report you can take to your vet.</p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.dashboard') }}" class="btn btn-primary btn-lg px-4" data-testid="hero-dashboard-button">Open dashboard <i class="bi bi-arrow-right ms-1"></i></a>
+          {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4" data-testid="hero-get-started-button">Get started free <i class="bi bi-arrow-right ms-1"></i></a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg px-4" data-testid="hero-login-button">I have an account</a>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-5 hero-stats">
+          <div><div class="stat-number">8</div><small>species in symptom data</small></div>
+          <div><div class="stat-number">22</div><small>image disease classes</small></div>
+          <div><div class="stat-number">EN/HI</div><small>AI assistant</small></div>
+        </div>
+      </div>
+      <div class="col-lg-6 reveal delay-1">
+        <div class="hero-image-wrap">
+          <img src="https://images.unsplash.com/photo-1770836037793-95bdbf190f71?crop=entropy&cs=srgb&fm=jpg&q=80&w=1200" alt="Veterinarian examining a dog" class="hero-image" data-testid="hero-image">
+          <div class="hero-float-card glass">
+            <i class="bi bi-shield-check text-primary fs-4"></i>
+            <div><b>Vet-first guidance</b><br><small class="text-muted">Every result includes a clear disclaimer</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <h2 class="section-title mb-2">How PawCare AI helps</h2>
+  <p class="text-muted mb-4">Four tools, one dashboard.</p>
+  <div class="row g-4">
+    {% set features = [
+      ('clipboard2-pulse', 'Symptom-based prediction', 'Boosting model trained on the provided veterinary CSV ranks likely diseases with probabilities and the dataset medicine guide.', url_for('prediction.predict_form'), 'feature-form'),
+      ('camera', 'Image diagnosis', 'A Keras CNN classifies photos of cats and dogs into 22 disease classes from the Pet Disease Images dataset.', url_for('prediction.image_diagnosis'), 'feature-image'),
+      ('chat-heart', 'AI assistant', 'Ask questions in English or Hindi, by typing or speaking. Powered by Groq with Hugging Face fallback.', url_for('chat.chat_page'), 'feature-chat'),
+      ('file-earmark-pdf', 'PDF reports', 'Download a clean LaTeX-generated report of any prediction to share with your veterinarian.', url_for('history.history'), 'feature-pdf')] %}
+    {% for icon, title, text, link, tid in features %}
+    <div class="col-md-6 col-lg-3 reveal delay-{{ loop.index }}">
+      <a href="{{ link }}" class="feature-card h-100" data-testid="{{ tid }}-card">
+        <span class="icon-badge"><i class="bi bi-{{ icon }}"></i></span>
+        <h3 class="h5 mt-3">{{ title }}</h3>
+        <p class="text-muted small mb-0">{{ text }}</p>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

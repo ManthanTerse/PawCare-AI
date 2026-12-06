@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-4">
+    <div class="paw-card p-4 p-md-5 reveal">
+      <span class="icon-badge mb-3"><i class="bi bi-box-arrow-in-right"></i></span>
+      <h1 class="h3">Welcome back</h1>
+      <p class="text-muted mb-4">Log in to continue to your dashboard.</p>
+      <form method="post" novalidate data-testid="login-form">
+        {{ form.hidden_tag() }}
+        {{ field(form.username_or_email, placeholder="username or email") }}
+        {{ field(form.password) }}
+        <button type="submit" class="btn btn-primary w-100 py-2" data-testid="login-submit-button">Log in</button>
+      </form>
+      <p class="text-center mt-4 mb-0 small">New here? <a href="{{ url_for('auth.register') }}" data-testid="go-to-register-link">Create an account</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

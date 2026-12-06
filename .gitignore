@@ -83,3 +83,19 @@ android-sdk/
 
 # overlay black-box crash/user-report dumps — session data, never history
 **/.emergent/recordings/
+
+# ---- PawCare AI ----
+.env
+backend/.env
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+uploads/
+reports/
+data/animal_images/
+data/animal_images_raw/
+*.log
+*.sqlite3

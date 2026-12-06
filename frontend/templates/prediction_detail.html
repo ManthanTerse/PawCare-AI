@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "macros.html" import disclaimer %}
+{% block title %}Prediction result{% endblock %}
+{% block content %}
+{% set details = prediction.input_details or {} %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4 reveal">
+  <div>
+    <a href="{{ url_for('history.history') }}" class="small text-muted" data-testid="back-to-history-link"><i class="bi bi-arrow-left"></i> History</a>
+    <h1 class="page-title mt-2">Prediction result</h1>
+    <p class="text-muted mb-0">{{ 'Symptom form · ML model' if prediction.prediction_type == 'form' else 'Image · CNN model' }} · {{ prediction.created_at.strftime('%d %b %Y, %H:%M') }} UTC</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('history.download_pdf', prediction_id=prediction.id) }}" class="btn btn-primary" data-testid="download-pdf-button"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+    <a href="{{ url_for('chat.chat_page', prediction_id=prediction.id) }}" class="btn btn-outline-primary" data-testid="ask-ai-about-result-button"><i class="bi bi-chat-heart me-1"></i>Ask AI about this</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="paw-card result-hero p-4 p-md-5 mb-4 reveal">
+      <small class="text-uppercase fw-semibold opacity-75">Most likely disease</small>
+      <div class="result-disease" data-testid="predicted-disease">{{ prediction.predicted_disease }}</div>
+      <div class="d-flex align-items-center gap-3 mt-2">
+        <span class="confidence-pill" data-testid="prediction-confidence">{{ '%.2f'|format(prediction.confidence) }}% probability</span>
+      </div>
+    </div>
+
+    <div class="paw-card p-4 mb-4 reveal delay-1">
+      <h2 class="h5 mb-3">All predicted diseases by probability</h2>
+      <div data-testid="top-predictions-list">
+        {% for item in prediction.top_predictions %}
+        <div class="prob-row" data-testid="top-prediction-{{ loop.index }}">
+          <div class="d-flex justify-content-between"><span><b>{{ loop.index }}.</b> {{ item.disease }}</span><span class="mono">{{ '%.2f'|format(item.probability) }}%</span></div>
+          <div class="prob-bar"><span style="width: {{ [item.probability, 1]|max }}%"></span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="paw-card p-4 reveal delay-2">
+      <h2 class="h5 mb-3"><i class="bi bi-capsule me-2 text-accent"></i>Medicine guide (from dataset)</h2>
+      {% for item in prediction.top_predictions %}
+      <div class="medicine-block {% if loop.first %}primary{% endif %}" data-testid="medicine-{{ loop.index }}">
+        <b>{{ item.disease }}</b>
+        <p class="mb-0 small">{{ item.medicine or 'No medicine suggestion is available in the dataset for this disease.' }}</p>
+      </div>
+      {% endfor %}
+      <p class="small text-muted mt-3 mb-0">Dosages shown come from the dataset and must only be given if a veterinarian confirms the diagnosis and the dose.</p>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="paw-card p-4 mb-4">
+      <h2 class="h6 text-uppercase text-muted mb-3">Input</h2>
+      {% if prediction.prediction_type == 'image' %}
+        <img src="{{ url_for('history.prediction_image', prediction_id=prediction.id) }}" class="result-image mb-3" alt="Uploaded animal image" data-testid="result-uploaded-image">
+        <p class="small mb-0">File: {{ details.original_filename }}</p>
+      {% endif %}
+      <dl class="detail-list mb-0" data-testid="prediction-input-details">
+        <dt>Species</dt><dd>{{ prediction.species or 'Not provided' }}</dd>
+        <dt>Breed</dt><dd>{{ prediction.breed or 'Not provided' }}</dd>
+        {% if prediction.pet %}<dt>Animal</dt><dd>{{ prediction.pet.name }}</dd>{% endif %}
+        {% if prediction.prediction_type == 'form' %}
+        <dt>Age / Gender</dt><dd>{{ details.age }} yrs · {{ details.gender }}</dd>
+        <dt>Weight</dt><dd>{{ details.weight }} kg</dd>
+        <dt>Duration</dt><dd>{{ details.duration_days }} days</dd>
+        <dt>Temperature</dt><dd>{{ details.body_temperature }} °C</dd>
+        <dt>Heart rate</dt><dd>{{ details.heart_rate }} bpm</dd>
+        <dt>Symptoms</dt><dd>{% for s in details.symptoms %}<span class="badge rounded-pill text-bg-light border me-1 mb-1">{{ s }}</span>{% endfor %}</dd>
+        {% endif %}
+      </dl>
+    </div>
+    {{ disclaimer() }}
+  </div>
+</div>
+{% endblock %}

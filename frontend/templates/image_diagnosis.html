@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import disclaimer %}
+{% block title %}Image Diagnosis{% endblock %}
+{% block content %}
+<div class="mb-4 reveal">
+  <span class="eyebrow">Image-based diagnosis</span>
+  <h1 class="page-title mt-2">Upload a photo of the affected area</h1>
+  <p class="text-muted">The CNN predicts disease classes only (no breed detection).</p>
+</div>
+
+{% if model_error %}
+<div class="alert alert-warning" data-testid="cnn-missing-error"><i class="bi bi-exclamation-circle me-2"></i>{{ model_error }}</div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" enctype="multipart/form-data" novalidate class="paw-card p-4" data-testid="image-diagnosis-form">
+      {{ form.hidden_tag() }}
+      <label class="dropzone" for="imageInput" data-testid="image-dropzone">
+        <img id="imagePreview" class="d-none" alt="Selected image preview" data-testid="image-preview">
+        <div id="dropzoneHint"><i class="bi bi-cloud-arrow-up"></i><b>Click to choose an image</b><small>JPG, PNG or WEBP · max 5 MB</small></div>
+      </label>
+      <input type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png,.webp" class="d-none" data-testid="image-file-input">
+      <div id="fileError" class="text-danger small mt-2" data-testid="image-client-error"></div>
+      {% for e in form.image.errors %}<div class="alert alert-danger mt-3 mb-0 py-2" data-testid="image-error">{{ e }}</div>{% endfor %}
+      {% if form.pet_id.choices|length > 1 %}
+      <div class="mt-3">
+        {{ form.pet_id.label(class="form-label") }}
+        {{ form.pet_id(class="form-select", **{'data-testid': 'image-pet-select'}) }}
+      </div>
+      {% else %}<input type="hidden" name="pet_id" value="0">{% endif %}
+      <button type="submit" class="btn btn-primary btn-lg w-100 mt-4 submit-loading" data-testid="image-submit-button"><i class="bi bi-search-heart me-2"></i>Diagnose image</button>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    <div class="paw-card p-4 mb-4">
+      <h2 class="h6 text-uppercase text-muted mb-3">Supported by the image dataset</h2>
+      <p class="small mb-2"><b>Species:</b> {{ cnn_meta.species|join(', ') }} · <b>{{ cnn_meta.class_names|length }}</b> disease classes</p>
+      <div class="d-flex flex-wrap gap-1" data-testid="cnn-class-list">
+        {% for c in cnn_meta.class_names %}<span class="badge rounded-pill text-bg-light border">{{ c }}</span>{% endfor %}
+      </div>
+      <p class="small text-muted mt-3 mb-0">Model test accuracy: <b data-testid="cnn-test-accuracy">{{ '%.1f'|format(cnn_meta.test_metrics.accuracy * 100) }}%</b> on {{ cnn_meta.images_per_split.test }} held-out images.</p>
+    </div>
+    {{ disclaimer() }}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

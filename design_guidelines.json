@@ -1,0 +1,160 @@
+{
+  "project_name": "PawCare AI",
+  "archetype": "ORGANIC & EARTHY paired with CLINICAL PRECISION (Veterinary Care)",
+  "design_tone": "Warm clinical, reassuring, high-trust, gentle, modern, precision health",
+  "theme": "Light theme primary with warm biscuit-linen neutrals, deep forest eucalyptus teal, and vibrant amber accents",
+  "forbidden_elements": [
+    "Inter or generic Arial/Times fonts for headings",
+    "Complete transparent background on header, modal, or dropdowns",
+    "Generic full screen gradients or harsh neon purple #7351B7",
+    "Over-dark full screen hero image blankets (max 40% scrim)",
+    "Missing data-testid attributes on any interactive element",
+    "Centering the entire app container text-align"
+  ],
+  "typography": {
+    "google_fonts_link": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap",
+    "headings_font": "'Outfit', -apple-system, BlinkMacSystemFont, sans-serif",
+    "body_font": "'Plus+Jakarta+Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+    "mono_font": "'JetBrains Mono', monospace",
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-semibold",
+      "h4": "text-lg sm:text-xl font-semibold",
+      "body": "text-base font-normal leading-relaxed",
+      "caption_badge": "text-xs font-semibold uppercase tracking-wider"
+    }
+  },
+  "color_palette": {
+    "css_variables": {
+      "--paw-primary": "#1E5F52",
+      "--paw-primary-dark": "#144239",
+      "--paw-primary-light": "#E8F4F1",
+      "--paw-primary-hover": "#174C41",
+      "--paw-secondary": "#2A8272",
+      "--paw-accent": "#E67E22",
+      "--paw-accent-hover": "#CF6D17",
+      "--paw-accent-subtle": "#FEF3E8",
+      "--paw-surface": "#FFFFFF",
+      "--paw-bg": "#F9FAF8",
+      "--paw-bg-warm": "#F4F6F2",
+      "--paw-border": "#E2E8E4",
+      "--paw-border-strong": "#CCD7D0",
+      "--paw-text-main": "#1B2824",
+      "--paw-text-muted": "#5B6E67",
+      "--paw-text-light": "#899B93",
+      "--paw-danger": "#D9383A",
+      "--paw-danger-bg": "#FDF2F2",
+      "--paw-warning": "#E67E22",
+      "--paw-warning-bg": "#FFF9E6",
+      "--paw-success": "#1E824C",
+      "--paw-success-bg": "#EAFBF2",
+      "--paw-info": "#2980B9",
+      "--paw-info-bg": "#EBF5FB"
+    },
+    "bootstrap_overrides": {
+      "$primary": "#1E5F52",
+      "$secondary": "#2A8272",
+      "$success": "#1E824C",
+      "$warning": "#E67E22",
+      "$danger": "#D9383A",
+      "$body-bg": "#F9FAF8",
+      "$body-color": "#1B2824",
+      "$card-border-radius": "16px",
+      "$btn-border-radius": "9999px",
+      "$input-border-radius": "12px"
+    }
+  },
+  "layout_and_spacing": {
+    "container_max_width": "1240px",
+    "base_unit": "8px",
+    "spacing_philosophy": "Generous 2x-3x padding, cards have minimum 24px (p-4 or p-5) inner padding to stop text colliding with borders",
+    "card_styles": "bg-white border border-[#E2E8E4] rounded-2xl shadow-sm hover:shadow-md transition-shadow",
+    "navigation_header": "Sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8E4] px-4 py-3",
+    "footer_styles": "bg-[#14231F] text-[#DCE7E2] py-16 border-t border-[#1E3831]"
+  },
+  "image_urls": [
+    {
+      "category": "Hero / Banner",
+      "page": "Landing / Home",
+      "url": "https://images.unsplash.com/photo-1623387641168-d9803ddd3f35?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMGFuZCUyMGNhdHxlbnwwfHx8fDE3OTY1NDA4NDV8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Happy dog and cat together lying warmly on green grass, evoking companionship and trusted pet wellness",
+      "data_testid": "hero-companion-image"
+    },
+    {
+      "category": "Veterinary Examination",
+      "page": "Form Prediction & Diagnosis Feature",
+      "url": "https://images.unsplash.com/photo-1770836037793-95bdbf190f71?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwyfHx2ZXRlcmluYXJ5JTIwY2xpbmljJTIwYW5pbWFsJTIwY2FyZXxlbnwwfHx8fDE3OTY1NDA4NDV8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Veterinarian carefully examining black dachshund on clinical table with compassionate care",
+      "data_testid": "clinical-care-image"
+    },
+    {
+      "category": "Diagnostics / Lab Quality",
+      "page": "Image-Based Diagnosis Section",
+      "url": "https://images.unsplash.com/photo-1770836037275-38b44e4b101f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwzfHx2ZXRlcmluYXJpYW4lMjBkb2clMjBleGFtaW5hdGlvbnxlbnwwfHx8fDE3OTY1NDA4NDV8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Veterinarian providing accurate medical treatment and injection to patient",
+      "data_testid": "medical-treatment-image"
+    },
+    {
+      "category": "Pet Comfort / Community",
+      "page": "Dashboard & Pet Records",
+      "url": "https://images.unsplash.com/photo-1563460716037-460a3ad24ba9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjd8MHwxfHNlYXJjaHwyfHxoYXBweSUyMGRvZyUyMGFuZCUyMGNhdHxlbnwwfHx8fDE3OTY1NDA4NDV8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Brown and white companion dog resting with bonded cat indoors",
+      "data_testid": "community-pet-image"
+    }
+  ],
+  "components_spec": {
+    "navbar": {
+      "element": "<nav class='navbar navbar-expand-lg sticky-top' style='background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--paw-border);'>",
+      "brand": "PawCare AI with paw print icon badge",
+      "links": ["Home", "Dashboard", "Predict Disease", "Image Diagnosis", "AI Vet Chat", "History", "Contact"],
+      "cta": "Sign In / Register pill button",
+      "data_testid": "nav-main-header"
+    },
+    "prediction_form": {
+      "species_selector": "Interactive species toggle cards (Dog, Cat, Bird, Livestock) with icons",
+      "breed_selector": "Dynamic dropdown that populates based on selected species",
+      "symptom_grid": "Categorized pill-checkboxes (e.g. Respiratory, Digestive, Behavioral, Skin/Coat)",
+      "vitals_inputs": "Numerical inputs with units: Temperature (°F/°C), Heart Rate (bpm), Age (yrs/mo), Weight (kg/lbs)",
+      "results_card": "Top-3 ranked diseases with animated percentage probability bars, medicine guidance block, medical disclaimer badge, and instant 'Download PDF' button",
+      "data_testid": "form-prediction-container"
+    },
+    "image_diagnosis": {
+      "dropzone": "Drag-and-drop zone with instant local client preview and upload progress indicator",
+      "confidence_meter": "Gauge/progress bar with highest probability diagnosis and differential diagnoses list",
+      "data_testid": "image-diagnosis-dropzone"
+    },
+    "chatbot": {
+      "container": "Clean chat card with message bubbles (User right in subtle green, AI left in crisp white)",
+      "mic_button": "Speech-to-text recording indicator with pulse wave animation",
+      "language_toggle": "English / Hindi (EN | HI) toggle switch",
+      "quick_prompts": "Pill suggestions (e.g., 'Dog vomiting yellow foam', 'Kitten sneezing often')",
+      "data_testid": "ai-chatbot-window"
+    },
+    "pet_management": {
+      "modal_or_card": "Add Pet quick-modal (Pet Name, Species, Breed, Age, Weight, Existing Conditions)",
+      "pet_list_cards": "Visual mini-cards for registered pets with avatar and quick-predict shortcut",
+      "data_testid": "pet-records-section"
+    }
+  },
+  "interactive_testing_attributes": {
+    "rule": "Every button, input, selector, link, and diagnostic output MUST include a distinct data-testid in kebab-case",
+    "examples": [
+      "data-testid='btn-predict-submit'",
+      "data-testid='btn-image-upload'",
+      "data-testid='btn-chat-send'",
+      "data-testid='btn-chat-mic'",
+      "data-testid='btn-download-pdf'",
+      "data-testid='input-pet-name'",
+      "data-testid='select-species'",
+      "data-testid='result-disease-item-1'"
+    ]
+  },
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": {
+    "framework": "Flask + Jinja2 + Bootstrap 5.3 + Vanilla JS. DO NOT import React.",
+    "icons": "Use Bootstrap Icons (CDN: https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css) or FontAwesome 6",
+    "anti_ai_slop": "Never use plain full-screen gradient wallpapers or raw un-padded tables. Add gentle hover lift (-2px translateY), tactile shadows, and warm organic green accents.",
+    "contrast_rule": "Ensure WCAG AA 4.5:1 on all text labels. Always specify explicit text color on hover states (e.g., hover:bg-emerald-900 hover:text-white).",
+    "disclaimer_requirement": "Every prediction result view MUST include a prominent amber-tinted 'Veterinary Medical Disclaimer' stating AI suggestions are for informational and triage support only."
+  }
+}
