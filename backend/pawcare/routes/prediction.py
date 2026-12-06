@@ -16,6 +16,7 @@ from ..extensions import db
 from ..forms import ImageDiagnosisForm, SymptomPredictionForm
 from ..models import Pet, Prediction
 from ..services.cnn_service import CnnNotReadyError, InvalidImageError, get_image_classifier, load_rgb_image
+from ..services.cnn_service import species_from_label as cnn_species_from_label
 from ..services.ml_service import ModelNotReadyError, get_disease_predictor
 
 bp = Blueprint("prediction", __name__)
@@ -114,29 +115,33 @@ def image_diagnosis():
 
 def species_from_label(label):
     """The dataset labels contain the species ('... in Dog', 'Feline ...')."""
-    if label.endswith(" in Dog"):
-        return "Dog"
-    if label.endswith(" in Cat") or label.startswith("Feline"):
-        return "Cat"
-    return None
+    return cnn_species_from_label(label)
 
 
 def save_image_prediction(form, classifier, rgb_image):
-    top_diseases = classifier.predict_top_diseases(rgb_image, top_k=3)
+    pet_id = owned_pet_id(form.pet_id.data)
+    pet = db.session.get(Pet, pet_id) if pet_id else None
+    supported_species = classifier.metadata.get("species", ["Cat", "Dog"])
+    if pet and pet.species not in supported_species:
+        form.pet_id.errors = [f"The image model only supports {', '.join(supported_species)}. "
+                              f"{pet.name} is a {pet.species} - please use the symptom form instead."]
+        return render_template("image_diagnosis.html", form=form, model_error=None, cnn_meta=classifier.metadata)
+
+    top_diseases = classifier.predict_top_diseases(rgb_image, top_k=3, species=pet.species if pet else None)
     try:
-        medicine_lookup = get_disease_predictor().medicine_for
+        predictor = get_disease_predictor()
     except ModelNotReadyError:
-        medicine_lookup = lambda _disease: None  # noqa: E731
+        predictor = None
     for item in top_diseases:
         # Only use a medicine text if the CSV contains the same disease name
+        item_species = species_from_label(item["disease"])
         base_name = item["disease"].replace(" in Dog", "").replace(" in Cat", "")
-        item["medicine"] = medicine_lookup(item["disease"]) or medicine_lookup(base_name)
+        item["medicine"] = predictor and (predictor.medicine_for(item["disease"], item_species)
+                                          or predictor.medicine_for(base_name, item_species))
 
     filename = f"{uuid.uuid4().hex}.jpg"
     rgb_image.save(current_app.config["UPLOAD_DIR"] / filename, "JPEG", quality=90)
 
-    pet_id = owned_pet_id(form.pet_id.data)
-    pet = db.session.get(Pet, pet_id) if pet_id else None
     best = top_diseases[0]
     prediction = Prediction(
         user_id=current_user.id, pet_id=pet_id, prediction_type="image",

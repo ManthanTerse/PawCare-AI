@@ -39,6 +39,15 @@ def load_rgb_image(file_path_or_stream):
         raise InvalidImageError("The uploaded file is not a valid image.") from error
 
 
+def species_from_label(label):
+    """The dataset labels contain the species ('... in Dog', 'Feline ...')."""
+    if label.endswith(" in Dog"):
+        return "Dog"
+    if label.endswith(" in Cat") or label.startswith("Feline"):
+        return "Cat"
+    return None
+
+
 class ImageDiseaseClassifier:
     """Wraps the saved Keras CNN and its class names."""
 
@@ -56,9 +65,19 @@ class ImageDiseaseClassifier:
         resized = rgb_image.resize((self.image_size, self.image_size))
         return np.expand_dims(np.asarray(resized, dtype=np.float32), axis=0)
 
-    def predict_top_diseases(self, rgb_image, top_k=3):
-        """Return [{"disease", "probability" (0-100)}] sorted by probability."""
+    def predict_top_diseases(self, rgb_image, top_k=3, species=None):
+        """
+        Return [{"disease", "probability" (0-100)}] sorted by probability.
+
+        If the species (Cat/Dog) is known, only that species' classes are kept
+        and the probabilities are re-scaled to 100 %.
+        """
         probabilities = self.model.predict(self.preprocess(rgb_image), verbose=0)[0]
+        if species:
+            mask = np.array([species_from_label(name) == species for name in self.class_names])
+            if mask.any():
+                probabilities = np.where(mask, probabilities, 0.0)
+                probabilities = probabilities / probabilities.sum()
         best_indexes = np.argsort(probabilities)[::-1][:top_k]
         return [
             {"disease": self.class_names[i], "probability": round(float(probabilities[i]) * 100, 2)}

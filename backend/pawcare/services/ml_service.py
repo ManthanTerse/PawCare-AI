@@ -36,9 +36,10 @@ class DiseasePredictor:
         with open(metadata_file, encoding="utf-8") as handle:
             self.metadata = json.load(handle)
 
-    def medicine_for(self, disease):
-        """Medicine guide text from the CSV, or None if the dataset has none."""
-        return self.metadata["medicine_by_disease"].get(disease)
+    def medicine_for(self, disease, species=None):
+        """Medicine guide from the CSV for this species (falls back to any species), or None."""
+        per_species = self.metadata.get("medicine_by_species_disease", {})
+        return per_species.get(f"{species}|{disease}") or self.metadata["medicine_by_disease"].get(disease)
 
     def predict_top_diseases(self, form_values, top_k=5):
         """
@@ -49,13 +50,21 @@ class DiseasePredictor:
         input_row = fe.build_single_input(form_values, self.metadata["symptoms"])
         input_row = input_row[self.metadata["feature_columns"]]
         probabilities = self.pipeline.predict_proba(input_row)[0]
-        best_indexes = np.argsort(probabilities)[::-1][:top_k]
         classes = self.pipeline.classes_
+        species = form_values["species"]
+
+        # Only keep diseases the dataset contains for this species, then re-scale to 100 %
+        allowed = set(self.metadata.get("diseases_by_species", {}).get(species, classes))
+        mask = np.array([str(label) in allowed for label in classes])
+        probabilities = np.where(mask, probabilities, 0.0)
+        probabilities = probabilities / probabilities.sum()
+
+        best_indexes = [i for i in np.argsort(probabilities)[::-1] if mask[i]][:top_k]
         return [
             {
                 "disease": str(classes[index]),
                 "probability": round(float(probabilities[index]) * 100, 2),
-                "medicine": self.medicine_for(str(classes[index])),
+                "medicine": self.medicine_for(str(classes[index]), species),
             }
             for index in best_indexes
         ]
