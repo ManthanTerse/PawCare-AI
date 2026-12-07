@@ -1,0 +1,14 @@
+{
+  "_note": "Medical translations must be reviewed by a native speaker or a veterinarian before real use. Terms listed in needs_review are shown in English.",
+  "translations": {
+    "Cat": "बिल्ली",
+    "Cow": "गाय",
+    "Dog": "कुत्ता",
+    "Goat": "बकरी",
+    "Horse": "घोड़ा",
+    "Pig": "सूअर",
+    "Rabbit": "खरगोश",
+    "Sheep": "भेड़"
+  },
+  "needs_review": []
+}

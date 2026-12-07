@@ -4,8 +4,10 @@ PawCare AI is a beginner-friendly Flask web app that:
 
 * predicts likely animal diseases from **symptoms** (boosting model trained on the provided CSV),
 * diagnoses **images** of cats and dogs with a **CNN** (TensorFlow / Keras),
-* answers questions with an **AI chatbot** (LangChain → Groq, automatic Hugging Face fallback, English + Hindi, voice input),
-* creates **PDF reports** (PyLaTeX + pdflatex),
+* answers questions with an **AI chatbot** (LangChain → Groq, automatic Hugging Face fallback, voice input),
+* works fully in **English, हिन्दी and मराठी** (every page, form, message and PDF),
+* shows **veterinary clinics** of the Mumbai region on a **Folium** map,
+* creates **PDF reports** (PyLaTeX + pdflatex / xelatex),
 * stores users, animals and predictions in **PostgreSQL**,
 * sends **contact-form** e-mails through SMTP.
 
@@ -25,23 +27,29 @@ backend/
     extensions.py         ← db, login_manager, csrf
     models.py             ← User, Pet, Prediction tables
     forms.py              ← Flask-WTF forms (CSRF protected)
-    routes/               ← auth, main (home/dashboard/pets/contact), prediction, chat, history
-    services/             ← feature_engineering, ml_service, cnn_service, chatbot_service, pdf_service, email_service
+    routes/               ← auth, main (home/dashboard/pets/contact/language), prediction, chat, history, clinics
+    services/             ← feature_engineering, ml_service, cnn_service, chatbot_service, pdf_service,
+                            email_service, language_service (translations + language detection), clinic_service
 frontend/
   templates/              ← Jinja2 pages (base.html + one file per page)
   static/css/style.css    ← theme
   static/js/main.js       ← breed dropdown, image preview, small helpers
   static/js/chat.js       ← chatbot + speech-to-text
+  translations/           ← en.json, hi.json, mr.json (all website text)
 data/
   cleaned_animal_disease_prediction_with_medicine.csv
+  mumbai_region_veterinary_clinics.csv  ← clinics shown on the map
+  translations/           ← species / symptoms / diseases / genders in Hindi & Marathi (+ "needs_review" lists)
   animal_images/          ← resized image dataset (created by the CNN notebook, git-ignored)
 notebooks/
   ml_model.ipynb          ← trains & compares GradientBoosting / AdaBoost / CatBoost
   cnn_model.ipynb         ← trains the CNN
-models/                   ← disease_model.joblib, model_metadata.json, animal_disease_cnn.h5, cnn_metadata.json
+  language_model.ipynb    ← trains the chatbot language detector (NLTK + TensorFlow)
+models/                   ← disease_model.joblib, animal_disease_cnn.h5, language_detector.keras (+ *_metadata.json)
 architecture/             ← pipeline.drawio, workflow.drawio (open with https://app.diagrams.net)
 tests/                    ← pytest tests
 scripts/setup_workspace.sh← (Emergent workspace only) re-installs PostgreSQL + TeX Live
+scripts/check_translations.py ← checks en/hi/mr.json have the same keys
 .env.example              ← all required environment variables
 ```
 
@@ -91,10 +99,10 @@ Full metrics and the confusion matrix are in `notebooks/cnn_model.ipynb` / `mode
   * Windows: MiKTeX (https://miktex.org) or TeX Live · macOS: MacTeX (https://tug.org/mactex/) – also install the free **FreeSans** font (GNU FreeFont) for Hindi
   * Check: `pdflatex --version` and `xelatex --version`
 
-> **Why two compilers?** `pdflatex` cannot draw Hindi (Devanagari) letters. English reports use `pdflatex`;
-> Hindi reports use the same PyLaTeX code compiled with `xelatex` (also part of TeX Live). Disease names,
-> symptoms and medicine text are translated with the Groq/Hugging Face chatbot providers; the original English
-> text is always printed next to the translation, and doses/drug names are kept unchanged.
+> **Why two compilers?** `pdflatex` cannot draw Devanagari letters. English reports use `pdflatex`;
+> Hindi and Marathi reports use the same PyLaTeX code compiled with `xelatex` (also part of TeX Live) with the
+> FreeSans font (`fonts-freefont-ttf`), which contains both Latin and Devanagari letters. If `xelatex` is missing,
+> the app shows an install message - it never silently produces an English-only PDF.
 
 ### 3.2 Create a virtual environment and install requirements
 ```bash
@@ -135,10 +143,11 @@ Keys are only read by Flask on the server – they never appear in HTML or JavaS
 ### 3.6 Train the models (Jupyter)
 ```bash
 cd notebooks
-jupyter notebook          # open ml_model.ipynb → Run All, then cnn_model.ipynb → Run All
+jupyter notebook          # Run All in ml_model.ipynb, cnn_model.ipynb and language_model.ipynb
 ```
 This creates `models/disease_model.joblib`, `models/model_metadata.json`,
-`models/animal_disease_cnn.h5` and `models/cnn_metadata.json`. (Trained files are already included.)
+`models/animal_disease_cnn.h5`, `models/cnn_metadata.json`, `models/language_detector.keras` and
+`models/language_metadata.json`. (Trained files are already included.)
 
 ### 3.7 Start the web app
 ```bash
@@ -162,24 +171,74 @@ Open http://127.0.0.1:5000 → **Sign up** → **Log in** → Dashboard.
 5. **Data privacy:** every database query filters by `current_user.id`, so a user can only see their own
    animals, predictions, images and PDFs (other IDs return 404).
 
+6. **Languages:** see section 5 below.
+
 ---
 
-## 5. Testing
+## 5. Multilingual support (English / हिन्दी / मराठी)
+
+**Why JSON files instead of Flask-Babel?** JSON files are plain text that any student can open and edit,
+need no extra compile step (`pybabel compile`), and the same file is easy to check automatically.
+(We still use the small `babel` library only to format dates and numbers correctly.)
+
+| What | Where |
+|---|---|
+| UI text (pages, buttons, flash messages, form errors, PDF labels, JS messages) | `frontend/translations/en.json`, `hi.json`, `mr.json` – same keys in every file |
+| Helper | `backend/pawcare/services/language_service.py` → `t("nav.home")`, available in every template |
+| Dataset terms (species, symptoms, diseases, gender) | `data/translations/<kind>_hi.json`, `<kind>_mr.json` |
+| Language switcher | navbar dropdown → `GET /language/<code>?next=<page>` → saved in the session and in `User.preferred_language` (restored at login) |
+
+* A missing key falls back to English and logs a warning – the page never crashes.
+* Check that all files share the same keys: `python scripts/check_translations.py`
+* Typed form values are kept when switching language (saved in `sessionStorage` by `main.js`).
+* Fonts: Noto Sans Devanagari (Google Fonts) renders Hindi/Marathi on the website.
+* Dates use translated month names (Babel); numbers keep standard digits with locale grouping.
+* **Model inputs and labels always stay in English** – only what the user sees is translated.
+* **Medicine suggestions are never translated** (brand/generic names and doses stay exactly as in the dataset).
+* Breed names are proper names and stay in English.
+
+> ⚠️ **All medical translations (symptoms, diseases) must be reviewed by a native speaker or a veterinarian
+> before real use.** Only standard, obvious terms were filled in; everything else is listed under
+> `"needs_review"` in each file and is shown in English until someone adds a reviewed translation.
+
+**Chatbot language** (`notebooks/language_model.ipynb`): NLTK tokenises the text, a small TensorFlow model
+(character n-grams) detects en / hi / mr. It was trained on NLTK's built-in `indian` corpus (Hindi + Marathi
+sentences) and the `brown` corpus (English) – **98.9 % accuracy** on held-out sentences. Flask loads it once at
+startup. If the user picked a language in the navbar, the reply is always in that language; until a language is
+chosen, the detected language is used, and the LLM is told e.g. *"Reply only in Marathi"*. Limitation: Hindi/Marathi typed
+in English letters is detected as English. Voice input uses `en-IN`, `hi-IN` or `mr-IN`; if the browser has no
+speech model for a language, a clear message is shown and typing still works.
+
+**Vet clinics map:** `data/mumbai_region_veterinary_clinics.csv` (200 clinics, with latitude/longitude) is shown
+on `/clinics` with Folium (OpenStreetMap tiles, clustered markers, filter by city, directions link).
+**Clinics near me** asks the browser for the user's location (only after permission), sends `?lat=&lng=` to Flask,
+which sorts clinics by straight-line (haversine) distance, shows "x km away" and a blue *you are here* marker.
+The location is never stored.
+
+**Chat history** is kept in the browser's `sessionStorage` (per user and per discussed result), so switching
+language or reloading keeps the conversation and any unsent question. *New chat* clears it; logging out removes it.
+
+---
+
+## 6. Testing
 
 ```bash
 cd tests
 python -m pytest -v -rs
 ```
 Covers signup/login, password hashing, protected routes, cross-user access, form prediction, model loading,
-CNN loading + image inference, invalid/fake/oversized uploads, PDF generation and chatbot fallback (mocked providers).
+CNN loading + image inference, invalid/fake/oversized uploads, PDF generation (English, Hindi, Marathi), chatbot
+fallback (mocked providers), language switching, language kept after login, missing-key fallback, same keys in
+all translation files and language detection.
 Tests are **skipped (not passed)** when a model file or `pdflatex` is missing – `-rs` prints the reason.
 
 Manual checklist: sign up → log in → add an animal → form prediction → download PDF → image diagnosis →
-ask the chatbot (also in हिंदी and with the mic in Chrome/Edge) → history → contact form.
+ask the chatbot (also in हिन्दी / मराठी and with the mic in Chrome/Edge) → history → vet clinics map → contact form →
+switch the navbar language on every page.
 
 ---
 
-## 6. Deploying with Emergent
+## 7. Deploying with Emergent
 
 The project already contains the Emergent entry point (`backend/server.py`), which serves the Flask app under
 `/api` – opening the site root forwards to it automatically.

@@ -1,47 +1,60 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}PawCare AI{% endblock %} · PawCare AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  {# Noto Sans Devanagari renders Hindi and Marathi; Latin letters keep the original fonts #}
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
   <meta name="csrf-token" content="{{ csrf_token() }}">
 </head>
-<body>
-<nav class="navbar navbar-expand-lg sticky-top paw-nav" data-testid="nav-main-header">
+<body class="lang-{{ lang }}">
+<nav class="navbar navbar-expand-xl sticky-top paw-nav" data-testid="nav-main-header">
   <div class="container">
     <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.home') }}" data-testid="nav-brand-link">
       <span class="brand-badge"><i class="bi bi-heart-pulse-fill"></i></span><span>PawCare <b>AI</b></span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" data-testid="nav-toggle-button" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" data-testid="nav-toggle-button" aria-label="Menu">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="mainNav">
       {% set ep = request.endpoint or '' %}
-      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
-        <li class="nav-item"><a class="nav-link {% if ep == 'main.home' %}active{% endif %}" href="{{ url_for('main.home') }}" data-testid="nav-home-link">Home</a></li>
+      <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1">
+        <li class="nav-item"><a class="nav-link {% if ep == 'main.home' %}active{% endif %}" href="{{ url_for('main.home') }}" data-testid="nav-home-link">{{ t('nav.home') }}</a></li>
         {% if current_user.is_authenticated %}
-        <li class="nav-item"><a class="nav-link {% if ep == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}" data-testid="nav-dashboard-link">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link {% if ep == 'prediction.predict_form' %}active{% endif %}" href="{{ url_for('prediction.predict_form') }}" data-testid="nav-form-prediction-link">Form Prediction</a></li>
-        <li class="nav-item"><a class="nav-link {% if ep == 'prediction.image_diagnosis' %}active{% endif %}" href="{{ url_for('prediction.image_diagnosis') }}" data-testid="nav-image-diagnosis-link">Image Diagnosis</a></li>
-        <li class="nav-item"><a class="nav-link {% if ep == 'chat.chat_page' %}active{% endif %}" href="{{ url_for('chat.chat_page') }}" data-testid="nav-chatbot-link">AI Chatbot</a></li>
-        <li class="nav-item"><a class="nav-link {% if ep.startswith('history.') %}active{% endif %}" href="{{ url_for('history.history') }}" data-testid="nav-history-link">History</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}" data-testid="nav-dashboard-link">{{ t('nav.dashboard') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'prediction.predict_form' %}active{% endif %}" href="{{ url_for('prediction.predict_form') }}" data-testid="nav-form-prediction-link">{{ t('nav.form_prediction') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'prediction.image_diagnosis' %}active{% endif %}" href="{{ url_for('prediction.image_diagnosis') }}" data-testid="nav-image-diagnosis-link">{{ t('nav.image_diagnosis') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'chat.chat_page' %}active{% endif %}" href="{{ url_for('chat.chat_page') }}" data-testid="nav-chatbot-link">{{ t('nav.chatbot') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep.startswith('history.') %}active{% endif %}" href="{{ url_for('history.history') }}" data-testid="nav-history-link">{{ t('nav.history') }}</a></li>
         {% endif %}
-        <li class="nav-item"><a class="nav-link {% if ep == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}" data-testid="nav-contact-link">Contact Us</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'clinics.clinics_page' %}active{% endif %}" href="{{ url_for('clinics.clinics_page') }}" data-testid="nav-clinics-link">{{ t('nav.clinics') }}</a></li>
+        <li class="nav-item"><a class="nav-link {% if ep == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}" data-testid="nav-contact-link">{{ t('nav.contact') }}</a></li>
+        <li class="nav-item ms-xl-1">
+          {# Language switcher: goes to /language/<code>?next=<this page> #}
+          <label class="visually-hidden" for="languageSelect">{{ t('nav.language') }}</label>
+          <div class="lang-switch"><i class="bi bi-translate"></i>
+            <select id="languageSelect" class="form-select form-select-sm" data-testid="language-select" title="{{ t('nav.language') }}">
+              {% for code, name in LANGUAGES.items() %}
+              <option value="{{ url_for('main.set_language', code=code, next=request.script_root + request.full_path) }}" data-code="{{ code }}" {% if code == lang %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </li>
         {% if current_user.is_authenticated %}
-        <li class="nav-item ms-lg-2">
+        <li class="nav-item ms-xl-1">
           <form method="post" action="{{ url_for('auth.logout') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-outline-primary btn-sm px-3" data-testid="nav-logout-button"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
+            <button class="btn btn-outline-primary btn-sm px-3 text-nowrap" data-testid="nav-logout-button"><i class="bi bi-box-arrow-right me-1"></i>{{ t('nav.logout') }}</button>
           </form>
         </li>
         {% else %}
-        <li class="nav-item ms-lg-2"><a class="btn btn-outline-primary btn-sm px-3" href="{{ url_for('auth.login') }}" data-testid="nav-login-link">Log in</a></li>
-        <li class="nav-item ms-lg-1"><a class="btn btn-primary btn-sm px-3" href="{{ url_for('auth.register') }}" data-testid="nav-register-link">Sign up</a></li>
+        <li class="nav-item ms-xl-1"><a class="btn btn-outline-primary btn-sm px-3 text-nowrap" href="{{ url_for('auth.login') }}" data-testid="nav-login-link">{{ t('nav.login') }}</a></li>
+        <li class="nav-item ms-xl-1"><a class="btn btn-primary btn-sm px-3 text-nowrap" href="{{ url_for('auth.register') }}" data-testid="nav-register-link">{{ t('nav.signup') }}</a></li>
         {% endif %}
       </ul>
     </div>
@@ -54,7 +67,7 @@
     <div class="{% block flash_wrap %}{% endblock %} mb-4" data-testid="flash-messages">
       {% for category, message in messages %}
       <div class="alert alert-{{ category }} alert-dismissible fade show paw-alert" role="alert" data-testid="flash-{{ category }}">
-        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ t('common.close') }}"></button>
       </div>
       {% endfor %}
     </div>
@@ -64,15 +77,21 @@
 </main>
 
 <footer class="paw-footer">
-  <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
     <div>
       <div class="fw-bold fs-5 heading-font text-white"><i class="bi bi-heart-pulse-fill me-2 text-accent"></i>PawCare AI</div>
-      <small>AI-assisted animal disease prediction · college hackathon project</small>
+      <small>{{ t('app.tagline') }}</small>
     </div>
-    <small class="footer-note">Predictions are educational only and never replace a licensed veterinarian.</small>
+    <div class="d-flex align-items-center gap-3">
+      <small class="footer-note">{{ t('footer.note') }}</small>
+      <a href="https://github.com/ManthanTerse/PawCare-AI" target="_blank" rel="noopener" class="footer-github" title="{{ t('footer.github') }}" aria-label="{{ t('footer.github') }}" data-testid="footer-github-link"><i class="bi bi-github"></i></a>
+      <a href="mailto:ixbaayushpatil@gmail.com" class="footer-email" title="Email PawCare AI" data-testid="footer-email-link"><i class="bi bi-envelope-fill" aria-hidden="true"></i><span>ixbaayushpatil@gmail.com</span></a>
+    </div>
   </div>
 </footer>
 
+{# Translated texts for JavaScript (chat.js / main.js) #}
+<script id="i18n-data" type="application/json">{{ js_strings|tojson }}</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% block scripts %}{% endblock %}

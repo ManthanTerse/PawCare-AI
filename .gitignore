@@ -99,3 +99,5 @@ data/animal_images/
 data/animal_images_raw/
 *.log
 *.sqlite3
+data/cache/
+notebooks/catboost_info/

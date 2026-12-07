@@ -2,7 +2,7 @@
 Image-based diagnosis service (TensorFlow / Keras CNN).
 
 The CNN is trained in `notebooks/cnn_model.ipynb` and saved as
-`models/animal_disease_cnn.h5`. TensorFlow is imported only when the first
+`models/animal_disease_cnn.keras` (older versions: `animal_disease_cnn.h5`). TensorFlow is imported only when the first
 image is diagnosed, so the website starts fast. The model is then cached.
 """
 
@@ -13,7 +13,8 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 MODELS_DIR = Path(__file__).resolve().parents[3] / "models"
-CNN_MODEL_FILE = MODELS_DIR / "animal_disease_cnn.h5"
+CNN_MODEL_FILE = MODELS_DIR / "animal_disease_cnn.keras"   # v3 ensemble (native Keras format)
+LEGACY_CNN_MODEL_FILE = MODELS_DIR / "animal_disease_cnn.h5"
 CNN_METADATA_FILE = MODELS_DIR / "cnn_metadata.json"
 
 _cached_classifier = None
@@ -72,7 +73,13 @@ class ImageDiseaseClassifier:
         If the species (Cat/Dog) is known, only that species' classes are kept
         and the probabilities are re-scaled to 100 %.
         """
-        probabilities = self.model.predict(self.preprocess(rgb_image), verbose=0)[0]
+        image = self.preprocess(rgb_image)
+        if self.metadata.get("tta_horizontal_flip"):
+            # Test-time augmentation: average the prediction of the image and its mirror image
+            batch = np.concatenate([image, image[:, :, ::-1, :]], axis=0)
+            probabilities = self.model.predict(batch, verbose=0).mean(axis=0)
+        else:
+            probabilities = self.model.predict(image, verbose=0)[0]
         if species:
             mask = np.array([species_from_label(name) == species for name in self.class_names])
             if mask.any():
@@ -89,9 +96,10 @@ def get_image_classifier():
     """Load the CNN once and reuse it."""
     global _cached_classifier
     if _cached_classifier is None:
-        if not CNN_MODEL_FILE.exists() or not CNN_METADATA_FILE.exists():
+        model_file = CNN_MODEL_FILE if CNN_MODEL_FILE.exists() else LEGACY_CNN_MODEL_FILE
+        if not model_file.exists() or not CNN_METADATA_FILE.exists():
             raise CnnNotReadyError(
                 "The CNN model is missing. Run notebooks/cnn_model.ipynb to create "
-                "models/animal_disease_cnn.h5 and models/cnn_metadata.json.")
-        _cached_classifier = ImageDiseaseClassifier(CNN_MODEL_FILE, CNN_METADATA_FILE)
+                "models/animal_disease_cnn.keras and models/cnn_metadata.json.")
+        _cached_classifier = ImageDiseaseClassifier(model_file, CNN_METADATA_FILE)
     return _cached_classifier

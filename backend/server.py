@@ -8,6 +8,7 @@ the /api prefix, so templates and routes need no changes.
 
 import os
 import shutil
+import socket
 import subprocess
 from pathlib import Path
 
@@ -21,17 +22,24 @@ load_dotenv(Path(__file__).parent / ".env")
 LOCAL_PG_DATA = Path("/root/pgdata")
 
 
+def postgres_accepts_connections():
+    """True when something is listening on localhost:5432."""
+    with socket.socket() as probe:
+        probe.settimeout(1)
+        return probe.connect_ex(("127.0.0.1", 5432)) == 0
+
+
 def start_workspace_postgres():
     """Start the PostgreSQL server installed in this workspace if it is not running."""
     pg_bins = sorted(Path("/usr/lib/postgresql").glob("*/bin/pg_ctl"))
-    if not LOCAL_PG_DATA.exists() or not pg_bins or not shutil.which("su"):
+    if not LOCAL_PG_DATA.exists() or not pg_bins or not shutil.which("su") or postgres_accepts_connections():
         return
+    # After a container restart a stale postmaster.pid can fool "pg_ctl status"; pg_ctl start handles it
     pg_ctl = str(pg_bins[-1])
-    status = subprocess.run(["su", "postgres", "-c", f"{pg_ctl} -D {LOCAL_PG_DATA} status"], capture_output=True)
-    if status.returncode != 0:
-        subprocess.run(["su", "postgres", "-c",
-                        f"{pg_ctl} -D {LOCAL_PG_DATA} -l {LOCAL_PG_DATA}/server.log -o '-k /tmp -p 5432' -w start"],
-                       capture_output=True)
+    subprocess.run(["chmod", "o+x", "/root"], capture_output=True)
+    subprocess.run(["su", "postgres", "-c",
+                    f"{pg_ctl} -D {LOCAL_PG_DATA} -l {LOCAL_PG_DATA}/server.log -o '-k /tmp -p 5432' -w start"],
+                   capture_output=True)
 
 
 if "localhost" in os.environ.get("DATABASE_URL", ""):

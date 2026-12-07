@@ -6,7 +6,7 @@ from conftest import make_image_bytes
 from pawcare.services import cnn_service, ml_service, pdf_service
 
 ml_missing = not ml_service.MODEL_FILE.exists()
-cnn_missing = not cnn_service.CNN_MODEL_FILE.exists()
+cnn_missing = not (cnn_service.CNN_MODEL_FILE.exists() or cnn_service.LEGACY_CNN_MODEL_FILE.exists())
 
 
 @pytest.mark.skipif(ml_missing, reason="models/disease_model.joblib missing - run notebooks/ml_model.ipynb")
@@ -49,7 +49,7 @@ def test_form_rejects_breed_from_other_species(logged_in_client):
     assert b"belongs to the selected species" in response.data
 
 
-@pytest.mark.skipif(cnn_missing, reason="models/animal_disease_cnn.h5 missing - run notebooks/cnn_model.ipynb")
+@pytest.mark.skipif(cnn_missing, reason="models/animal_disease_cnn.keras missing - run notebooks/cnn_model.ipynb")
 def test_cnn_loads_and_classifies_image():
     classifier = cnn_service.get_image_classifier()
     image = cnn_service.load_rgb_image(make_image_bytes())
@@ -115,8 +115,8 @@ def test_hindi_pdf_report_download(logged_in_client):
         "pet_id": 0, "species": "Dog", "breed": meta["breeds_by_species"]["Dog"][0], "gender": "Male",
         "age": 4, "weight": 20, "duration_days": 3, "body_temperature": 39.8, "heart_rate": 110,
         "symptoms": ["Fever", "Vomiting"]})
-    with patch("pawcare.routes.history.translate_report_texts", return_value={"Dog": "कुत्ता"}):
+    with patch("pawcare.services.language_service.load_terms", return_value={"Dog": "कुत्ता"}):
         pdf = logged_in_client.get(response.headers["Location"] + "/pdf?lang=hi")
     assert pdf.status_code == 200
     assert pdf.data.startswith(b"%PDF")
-    assert "Hindi" in pdf.headers["Content-Disposition"]
+    assert "_hi.pdf" in pdf.headers["Content-Disposition"]

@@ -1,0 +1,25 @@
+{
+  "_note": "Medical translations must be reviewed by a native speaker or a veterinarian before real use. Terms listed in needs_review are shown in English.",
+  "translations": {
+    "Coughing": "खांसी",
+    "Decreased Milk Yield": "दूध उत्पादन में कमी",
+    "Dehydration": "निर्जलीकरण (पानी की कमी)",
+    "Diarrhea": "दस्त",
+    "Eye Discharge": "आँखों से स्राव",
+    "Fever": "बुखार",
+    "Labored Breathing": "साँस लेने में कठिनाई",
+    "Lameness": "लंगड़ापन",
+    "Lethargy": "सुस्ती",
+    "Loss of Appetite": "भूख न लगना",
+    "Nasal Discharge": "नाक से स्राव",
+    "Reduced Appetite": "भूख में कमी",
+    "Reduced Wool Production": "ऊन उत्पादन में कमी",
+    "Skin Lesions": "त्वचा पर घाव",
+    "Sneezing": "छींकना",
+    "Swollen Joints": "जोड़ों में सूजन",
+    "Swollen Legs": "पैरों में सूजन",
+    "Vomiting": "उल्टी",
+    "Weight Loss": "वज़न घटना"
+  },
+  "needs_review": []
+}

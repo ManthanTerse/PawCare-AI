@@ -24,26 +24,162 @@
     "Worm Infection in Dog"
   ],
   "image_size": 224,
-  "base_model": "MobileNetV2 pretrained on ImageNet (transfer learning + fine-tuning)",
-  "preprocessing": "RGB, resized to 224x224, raw 0-255 pixels (rescaling is inside the model)",
+  "base_model": "Ensemble of EfficientNetV2B2 + DenseNet121 + EfficientNetV2B0 (fine-tuned) (ImageNet transfer learning)",
+  "ensemble_members": [
+    "EfficientNetV2B2",
+    "DenseNet121",
+    "EfficientNetV2B0 (fine-tuned)"
+  ],
+  "preprocessing": "RGB, resized to 224x224, raw 0-255 pixels (preprocessing is inside the model)",
+  "tta_horizontal_flip": true,
   "species": [
     "Cat",
     "Dog"
   ],
   "test_metrics": {
-    "accuracy": 0.4860557768924303,
-    "precision_weighted": 0.4966650248171223,
-    "recall_weighted": 0.4860557768924303,
-    "f1_weighted": 0.47360371132252516
+    "accuracy": 0.5657370517928287,
+    "precision_weighted": 0.5870424845055733,
+    "recall_weighted": 0.5657370517928287,
+    "f1_weighted": 0.5596420265791598,
+    "precision_macro": 0.5851269905080065,
+    "recall_macro": 0.5650060797788071,
+    "f1_macro": 0.558318882029898,
+    "top3_accuracy": 0.7410358565737052,
+    "log_loss": 1.6476378440856934,
+    "accuracy_without_tta": 0.5617529880478087,
+    "accuracy_clean_test_photos": 0.44623655913978494,
+    "accuracy_species_known": 0.5896414342629482
   },
-  "baseline_scratch_cnn_test_accuracy": 0.227,
+  "single_model_test_accuracy": {
+    "EfficientNetV2B0": 0.518,
+    "EfficientNetV2B2": 0.554,
+    "MobileNetV2": 0.538,
+    "DenseNet121": 0.546,
+    "EfficientNetV2B0 (fine-tuned)": 0.562
+  },
+  "head_cross_validation": [
+    {
+      "backbone": "EfficientNetV2B0",
+      "dropout": 0.2,
+      "l2": 0.0001,
+      "cv_accuracy": 0.4359384719564721,
+      "cv_std": 0.03736951077277318
+    },
+    {
+      "backbone": "EfficientNetV2B0",
+      "dropout": 0.2,
+      "l2": 0.001,
+      "cv_accuracy": 0.4302711044968858,
+      "cv_std": 0.03252442310702813
+    },
+    {
+      "backbone": "EfficientNetV2B0",
+      "dropout": 0.5,
+      "l2": 0.0001,
+      "cv_accuracy": 0.43270616304065385,
+      "cv_std": 0.028859125109819736
+    },
+    {
+      "backbone": "EfficientNetV2B0",
+      "dropout": 0.5,
+      "l2": 0.001,
+      "cv_accuracy": 0.4335112874904527,
+      "cv_std": 0.033652890349002894
+    },
+    {
+      "backbone": "EfficientNetV2B2",
+      "dropout": 0.2,
+      "l2": 0.0001,
+      "cv_accuracy": 0.41326112804037834,
+      "cv_std": 0.026230152834144718
+    },
+    {
+      "backbone": "EfficientNetV2B2",
+      "dropout": 0.2,
+      "l2": 0.001,
+      "cv_accuracy": 0.41569618658414637,
+      "cv_std": 0.021876231522406107
+    },
+    {
+      "backbone": "EfficientNetV2B2",
+      "dropout": 0.5,
+      "l2": 0.0001,
+      "cv_accuracy": 0.41730446696430684,
+      "cv_std": 0.034204445527522324
+    },
+    {
+      "backbone": "EfficientNetV2B2",
+      "dropout": 0.5,
+      "l2": 0.001,
+      "cv_accuracy": 0.4197473995858236,
+      "cv_std": 0.02250942334714981
+    },
+    {
+      "backbone": "MobileNetV2",
+      "dropout": 0.2,
+      "l2": 0.0001,
+      "cv_accuracy": 0.40597760612288286,
+      "cv_std": 0.019440922755206223
+    },
+    {
+      "backbone": "MobileNetV2",
+      "dropout": 0.2,
+      "l2": 0.001,
+      "cv_accuracy": 0.41165284766021776,
+      "cv_std": 0.020029441407377162
+    },
+    {
+      "backbone": "MobileNetV2",
+      "dropout": 0.5,
+      "l2": 0.0001,
+      "cv_accuracy": 0.3978633690029055,
+      "cv_std": 0.03656303403955675
+    },
+    {
+      "backbone": "MobileNetV2",
+      "dropout": 0.5,
+      "l2": 0.001,
+      "cv_accuracy": 0.40921975763588686,
+      "cv_std": 0.021962522845990682
+    },
+    {
+      "backbone": "DenseNet121",
+      "dropout": 0.2,
+      "l2": 0.0001,
+      "cv_accuracy": 0.4278419515114292,
+      "cv_std": 0.03200835607120655
+    },
+    {
+      "backbone": "DenseNet121",
+      "dropout": 0.2,
+      "l2": 0.001,
+      "cv_accuracy": 0.4237789273931291,
+      "cv_std": 0.04162582737941515
+    },
+    {
+      "backbone": "DenseNet121",
+      "dropout": 0.5,
+      "l2": 0.0001,
+      "cv_accuracy": 0.43431641194025145,
+      "cv_std": 0.040689968266649425
+    },
+    {
+      "backbone": "DenseNet121",
+      "dropout": 0.5,
+      "l2": 0.001,
+      "cv_accuracy": 0.4359424089953465,
+      "cv_std": 0.035698879042612014
+    }
+  ],
+  "previous_test_accuracy": {
+    "scratch_cnn": 0.227,
+    "mobilenetv2_v2": 0.486
+  },
   "images_per_split": {
     "train": 1234,
     "validation": 251,
     "test": 251
   },
-  "epochs_trained": {
-    "head": 30,
-    "fine_tune": 11
-  }
+  "augmented_copies_per_training_image": 3,
+  "near_duplicate_test_photos": 65
 }

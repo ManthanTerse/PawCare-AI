@@ -7,11 +7,12 @@ Frontend -> Flask connection:
     `X-CSRFToken` header. Flask answers with {reply, provider}.
 """
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, request, session
 from flask_login import current_user, login_required
 
 from ..models import Prediction
 from ..services.chatbot_service import ChatbotUnavailableError, get_chat_reply
+from ..services.language_service import get_language, reply_language, t
 
 bp = Blueprint("chat", __name__)
 
@@ -46,12 +47,13 @@ def chat_message():
     data = request.get_json(silent=True) or {}
     message = str(data.get("message", "")).strip()
     if not message:
-        return jsonify(error="Please type a message."), 400
+        return jsonify(error=t("chat.empty_message")), 400
     if len(message) > MAX_MESSAGE_LENGTH:
-        return jsonify(error=f"Message is too long (max {MAX_MESSAGE_LENGTH} characters)."), 400
+        return jsonify(error=t("chat.too_long", max=MAX_MESSAGE_LENGTH)), 400
 
     history = data.get("history") if isinstance(data.get("history"), list) else []
-    language = "hi" if data.get("language") == "hi" else "en"
+    # The navbar choice (session "lang") wins; with no choice made yet the message language is auto-detected
+    language, detected_language = reply_language(get_language(), message, chosen_explicitly="lang" in session)
 
     prediction_context = None
     if data.get("prediction_id"):
@@ -61,6 +63,6 @@ def chat_message():
 
     try:
         reply, provider = get_chat_reply(current_user.full_name, history, message, language, prediction_context)
-    except ChatbotUnavailableError as error:
-        return jsonify(error=str(error)), 503
-    return jsonify(reply=reply, provider=provider)
+    except ChatbotUnavailableError:
+        return jsonify(error=t("chat.unavailable")), 503
+    return jsonify(reply=reply, provider=provider, reply_language=language, detected_language=detected_language)

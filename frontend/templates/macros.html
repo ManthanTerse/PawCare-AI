@@ -16,6 +16,9 @@
 {% macro disclaimer() %}
 <div class="disclaimer-box" data-testid="medical-disclaimer">
   <i class="bi bi-exclamation-triangle-fill"></i>
-  <div><b>Medical disclaimer.</b> PawCare AI provides AI-generated, educational predictions only. It is NOT a confirmed veterinary diagnosis and must not replace examination by a licensed veterinarian. Medicine suggestions come from the training dataset and must only be used under veterinary supervision.</div>
+  <div><b>{{ t('disclaimer.title') }}</b> {{ t('disclaimer.text') }}</div>
 </div>
 {% endmacro %}
+
+{# Dataset term in the chosen language, with the original English underneath when translated #}
+{% macro dataset_term(kind, value) %}{{ term(kind, value) }}{% if has_translation(kind, value) %} <small class="term-original">({{ value }})</small>{% endif %}{% endmacro %}

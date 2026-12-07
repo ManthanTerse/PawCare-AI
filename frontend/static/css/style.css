@@ -17,12 +17,12 @@
   --bs-link-hover-color: #144239;
   --bs-body-bg: #F9FAF8;
   --bs-body-color: #1B2824;
-  --bs-body-font-family: 'Plus Jakarta Sans', sans-serif;
+  --bs-body-font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
 }
 body { background: var(--paw-bg); color: var(--paw-text); min-height: 100vh; display: flex; flex-direction: column; }
 main { flex: 1; }
-h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', sans-serif; letter-spacing: -0.01em; }
-.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 600; }
+h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif; letter-spacing: -0.01em; }
+.mono { font-family: 'JetBrains Mono', 'Noto Sans Devanagari', ui-monospace, monospace; font-weight: 600; }
 .text-accent { color: var(--paw-accent) !important; }
 ::selection { background: var(--paw-primary); color: #fff; }
 
@@ -64,7 +64,7 @@ h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', sans-s
 .hero-float-card { position: absolute; left: -24px; bottom: 32px; display: flex; gap: .8rem; align-items: center; padding: 1rem 1.2rem; border-radius: 16px; }
 .glass { background: rgba(255,255,255,.85); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.6); box-shadow: 0 10px 30px rgba(20,35,31,.12); }
 .hero-stats small { color: var(--paw-muted); }
-.stat-number { font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 800; color: var(--paw-primary); line-height: 1.1; }
+.stat-number { font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif; font-size: 2rem; font-weight: 800; color: var(--paw-primary); line-height: 1.1; }
 .feature-card { display: block; padding: 1.6rem; background: #fff; border: 1px solid var(--paw-border); border-radius: 18px; color: var(--paw-text); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease, border-color .25s; }
 .feature-card:hover { transform: translateY(-4px); border-color: var(--paw-primary); box-shadow: 0 16px 34px rgba(30,95,82,.12); color: var(--paw-text); }
 
@@ -77,7 +77,7 @@ h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', sans-s
 .recent-list li a, .pet-list li { display: flex; align-items: center; gap: .9rem; padding: .85rem .5rem; border-bottom: 1px solid var(--paw-border); color: var(--paw-text); text-decoration: none; transition: background-color .2s; border-radius: 10px; }
 .recent-list li a:hover { background: var(--paw-bg-warm); }
 .recent-list li:last-child a, .pet-list li:last-child { border-bottom: 0; }
-.pet-avatar { width: 40px; height: 40px; border-radius: 12px; background: var(--paw-accent-subtle); color: var(--paw-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'Outfit'; }
+.pet-avatar { width: 40px; height: 40px; border-radius: 12px; background: var(--paw-accent-subtle); color: var(--paw-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif; }
 .type-pill { font-size: .72rem; font-weight: 700; padding: .25rem .65rem; border-radius: 999px; white-space: nowrap; }
 .type-pill.form { background: var(--paw-primary-light); color: var(--paw-primary); }
 .type-pill.image { background: var(--paw-accent-subtle); color: #B35F12; }
@@ -105,8 +105,8 @@ h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', sans-s
 
 /* Result */
 .result-hero { background: var(--paw-primary); color: #fff; border: 0; }
-.result-disease { font-family: 'Outfit'; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; line-height: 1.1; margin-top: .3rem; }
-.confidence-pill { background: rgba(255,255,255,.16); padding: .35rem .9rem; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+.result-disease { font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif; font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; line-height: 1.1; margin-top: .3rem; }
+.confidence-pill { background: rgba(255,255,255,.16); padding: .35rem .9rem; border-radius: 999px; font-family: 'JetBrains Mono', 'Noto Sans Devanagari', monospace; font-weight: 600; }
 .prob-row { margin-bottom: 1rem; }
 .prob-bar { height: 10px; background: var(--paw-bg-warm); border-radius: 999px; margin-top: .35rem; overflow: hidden; }
 .prob-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--paw-primary), #2A8272); border-radius: 999px; animation: grow .9s ease-out both; }
@@ -156,3 +156,28 @@ h1, h2, h3, h4, h5, .heading-font, .navbar-brand { font-family: 'Outfit', sans-s
   .hero-float-card { left: 12px; bottom: 12px; }
   .chat-shell { height: 70vh; }
 }
+
+/* ---------- Multilingual (Hindi / Marathi) ---------- */
+/* Devanagari needs more line height, and negative letter-spacing breaks joined letters */
+body.lang-hi, body.lang-mr { line-height: 1.65; }
+.lang-hi h1, .lang-hi h2, .lang-hi h3, .lang-hi h4, .lang-hi h5, .lang-hi .display-title, .lang-hi .page-title,
+.lang-mr h1, .lang-mr h2, .lang-mr h3, .lang-mr h4, .lang-mr h5, .lang-mr .display-title, .lang-mr .page-title { letter-spacing: 0; line-height: 1.3; }
+.lang-hi .eyebrow, .lang-mr .eyebrow, .lang-hi .text-uppercase, .lang-mr .text-uppercase { letter-spacing: .02em; }
+.lang-switch { display: inline-flex; align-items: center; gap: .35rem; color: var(--paw-primary); }
+.lang-switch .form-select { width: auto; border-radius: 999px; padding: .3rem 2.1rem .3rem .85rem; background-position: right .7rem center; font-weight: 600; }
+.paw-nav .nav-link { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1399px) { .paw-nav .nav-link { padding: .4rem .55rem !important; font-size: .92rem; } }
+.term-original { opacity: .6; font-size: .78em; font-weight: 400; }
+.footer-github { color: #DCE7E2; font-size: 1.6rem; line-height: 1; transition: color .2s, transform .2s; }
+.footer-github:hover { color: #fff; transform: translateY(-2px); }
+.footer-email { display: inline-flex; align-items: center; gap: .5rem; color: #DCE7E2; text-decoration: none; transition: color .2s; }
+.footer-email:hover { color: #fff; }
+.quick-card span, .stat-card small { overflow-wrap: anywhere; }
+.btn { overflow-wrap: anywhere; }
+
+/* ---------- Vet clinics map ---------- */
+.clinic-map { overflow: hidden; }
+.clinic-map iframe { border-radius: 14px; }
+.clinic-list-card { max-height: 600px; overflow-y: auto; }
+.clinic-list li { padding: .7rem 0; border-bottom: 1px solid var(--paw-border, #e5ece9); }
+.clinic-list li:last-child { border-bottom: 0; }

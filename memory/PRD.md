@@ -26,3 +26,15 @@ User choices: CSV uploaded; image dataset Kaggle smadive/pet-disease-images; Pos
 ## Backlog
 - P1: Server-side session revocation, Secure cookie flag, case-insensitive unique username index
 - P2: Vet clinic map, chatbot output safety filter, keyboard-accessible upload
+
+## Iteration 3 (2026-12-06)
+- Full EN / हिन्दी / मराठी: JSON translation files (294 keys, parity script), t() helper, navbar switcher (session + User.preferred_language), translated forms/validation/flash/PDF labels, dataset-term files with needs_review lists, Babel dates/numbers, Noto Sans Devanagari
+- Hindi/Marathi PDFs via xelatex + FreeSans; medicine text stays English
+- Chat language detection: NLTK + TF char n-gram model (98.9% test acc) in notebooks/language_model.ipynb; navbar choice overrides
+- Vet clinics Folium map (/clinics) from user CSV (200 clinics); GitHub footer icon
+- Fixed after review: no cross-species medicine fallback, form restore after language switch, explicit English choice overrides detection, language reset on logout
+- Backlog: chat history kept across language switch, all-disease medicine guides in PDF, local time zone display, decimal ages
+
+## Iteration 4 (2026-12-06)
+- Chat history + unsent draft kept in sessionStorage across language switch/reload; New chat button; cleared on logout; expired-session message
+- Clinics near me: browser geolocation -> /clinics?lat&lng -> haversine sort, km badges, you-are-here marker, zoom to 5 nearest

@@ -60,10 +60,45 @@ DISEASE_SPELLING_FIXES = {
     "Rabbit Viral Hemorrhagic Disease": "Rabbit Hemorrhagic Disease",
     "Canine Flu": "Canine Influenza",
     "Bovine Mastitis": "Mastitis",
+    # Iteration 3: more naming variants of the SAME disease in the SAME species
+    # (e.g. 'Parvovirus' rows are all dogs = 'Canine Parvovirus').
+    "Parvovirus": "Canine Parvovirus",
+    "Distemper": "Canine Distemper",
+    "Leptospirosis": "Canine Leptospirosis",
+    "Canine Infectious Hepatitis": "Canine Hepatitis",
+    "Heartworm Disease": "Canine Heartworm Disease",
+    "Canine Cough": "Kennel Cough",
+    "Johne's Disease": "Bovine Johne's Disease",
+    "Tuberculosis": "Bovine Tuberculosis",
+    "Bovine Respiratory Disease Complex": "Bovine Respiratory Disease",
+    "Respiratory Syncytial Virus": "Bovine Respiratory Syncytial Virus",
+    "Panleukopenia": "Feline Panleukopenia",
+    "Feline Chlamydia": "Feline Chlamydiosis",
+    "Feline Viral Rhinotracheitis": "Feline Rhinotracheitis",
+    "Feline Respiratory Infection": "Feline Upper Respiratory Infection",
+    "Laminitis": "Equine Laminitis",
+    "West Nile Virus": "Equine West Nile Virus",
+    "Equine Encephalitis": "Equine Encephalomyelitis",
+    "Equine Rhinopneumonitis": "Equine Herpesvirus",
+    "Degenerative Joint Disease": "Equine Osteoarthritis",
+    "Caprine Arthritis": "Caprine Arthritis Encephalitis",
+    "Caprine Viral Arthritis": "Caprine Arthritis Encephalitis",
+    "Rabbit Calicivirus": "Rabbit Hemorrhagic Disease",
+    "Viral Hemorrhagic Disease": "Rabbit Hemorrhagic Disease",
 }
 
 CATEGORICAL_FEATURES = ["Animal_Type", "Breed", "Gender"]
 NUMERIC_FEATURES = ["Age", "Weight", "Duration_Days", "Body_Temperature_C", "Heart_Rate"]
+
+# Normal (healthy) body temperature in °C and resting heart rate per species
+# (standard veterinary reference values). A 39.5 °C fever means something very
+# different in a horse (normal 37.8) than in a goat (normal 39.3), so the model
+# also receives the values *relative* to what is normal for the species.
+NORMAL_TEMPERATURE_C = {"Dog": 38.6, "Cat": 38.6, "Cow": 38.6, "Horse": 37.8,
+                        "Sheep": 39.1, "Goat": 39.3, "Pig": 39.0, "Rabbit": 39.0}
+NORMAL_HEART_RATE = {"Dog": 100, "Cat": 180, "Cow": 65, "Horse": 36,
+                     "Sheep": 75, "Goat": 80, "Pig": 80, "Rabbit": 200}
+DERIVED_FEATURES = ["Temperature_Above_Normal", "Heart_Rate_Ratio", "Symptom_Count"]
 
 
 def symptom_to_column(symptom_name):
@@ -125,11 +160,28 @@ def build_symptom_vocabulary(df):
     return sorted(vocabulary)
 
 
+def add_derived_features(features):
+    """
+    Add engineered columns (same code at training and prediction time):
+      * Temperature_Above_Normal: body temperature minus the species' normal temperature
+      * Heart_Rate_Ratio: heart rate divided by the species' normal heart rate
+      * Symptom_Count: how many symptoms are present
+    """
+    species = features["Animal_Type"]
+    normal_temperature = species.map(NORMAL_TEMPERATURE_C).fillna(38.8)
+    normal_heart_rate = species.map(NORMAL_HEART_RATE).fillna(100)
+    symptom_columns = [column for column in features.columns if column.startswith("sym_")]
+    features["Temperature_Above_Normal"] = features["Body_Temperature_C"] - normal_temperature
+    features["Heart_Rate_Ratio"] = features["Heart_Rate"] / normal_heart_rate
+    features["Symptom_Count"] = features[symptom_columns].sum(axis=1).astype(float)
+    return features
+
+
 def build_feature_frame(df, symptom_vocabulary):
     """
     Build the model input table from a cleaned dataframe.
 
-    Output columns = categorical + numeric + one 0/1 column per symptom.
+    Output columns = categorical + numeric + one 0/1 column per symptom + derived features.
     """
     features = pd.DataFrame()
     features["Animal_Type"] = df["Animal_Type"].astype(str)
@@ -144,7 +196,7 @@ def build_feature_frame(df, symptom_vocabulary):
     row_symptoms = [symptoms_of_row(row) for _, row in df.iterrows()]
     for symptom in symptom_vocabulary:
         features[symptom_to_column(symptom)] = [int(symptom in s) for s in row_symptoms]
-    return features
+    return add_derived_features(features)
 
 
 def build_single_input(form_values, symptom_vocabulary):
@@ -167,4 +219,4 @@ def build_single_input(form_values, symptom_vocabulary):
     selected = set(form_values["symptoms"])
     for symptom in symptom_vocabulary:
         row[symptom_to_column(symptom)] = int(symptom in selected)
-    return pd.DataFrame([row])
+    return add_derived_features(pd.DataFrame([row]))

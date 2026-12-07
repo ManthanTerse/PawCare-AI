@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 {% from "macros.html" import field %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}{{ t('dashboard.title') }}{% endblock %}
 {% block content %}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-5 reveal">
   <div>
-    <span class="eyebrow">Dashboard</span>
-    <h1 class="page-title mt-2" data-testid="dashboard-welcome">Hello, {{ current_user.full_name }}</h1>
-    <p class="text-muted mb-0">Here is an overview of your animals and predictions.</p>
+    <span class="eyebrow">{{ t('dashboard.title') }}</span>
+    <h1 class="page-title mt-2" data-testid="dashboard-welcome">{{ t('dashboard.hello', name=current_user.full_name) }}</h1>
+    <p class="text-muted mb-0">{{ t('dashboard.overview') }}</p>
   </div>
-  <a href="{{ url_for('prediction.predict_form') }}" class="btn btn-primary px-4" data-testid="dashboard-new-prediction-button"><i class="bi bi-plus-lg me-1"></i>New prediction</a>
+  <a href="{{ url_for('prediction.predict_form') }}" class="btn btn-primary px-4" data-testid="dashboard-new-prediction-button"><i class="bi bi-plus-lg me-1"></i>{{ t('dashboard.new_prediction') }}</a>
 </div>
 
 <div class="row g-4 mb-5">
-  {% for label, value, icon, tid in [('Total predictions', stats.total, 'activity', 'stat-total-predictions'), ('Symptom predictions', stats.form, 'clipboard2-pulse', 'stat-form-predictions'), ('Image diagnoses', stats.image, 'camera', 'stat-image-predictions'), ('My animals', pets|length, 'heart', 'stat-pets')] %}
+  {% for key, value, icon, tid in [('dashboard.total_predictions', stats.total, 'activity', 'stat-total-predictions'), ('dashboard.symptom_predictions', stats.form, 'clipboard2-pulse', 'stat-form-predictions'), ('dashboard.image_diagnoses', stats.image, 'camera', 'stat-image-predictions'), ('dashboard.my_animals', pets|length, 'heart', 'stat-pets')] %}
   <div class="col-6 col-lg-3 reveal delay-{{ loop.index }}">
-    <div class="paw-card stat-card p-4">
+    <div class="paw-card stat-card p-4 h-100">
       <i class="bi bi-{{ icon }} stat-icon"></i>
-      <div class="stat-number" data-testid="{{ tid }}">{{ value }}</div>
-      <small class="text-muted">{{ label }}</small>
+      <div class="stat-number" data-testid="{{ tid }}">{{ format_number(value, 0) }}</div>
+      <small class="text-muted">{{ t(key) }}</small>
     </div>
   </div>
   {% endfor %}
 </div>
 
-<h2 class="section-title h4 mb-3">Quick access</h2>
+<h2 class="section-title h4 mb-3">{{ t('dashboard.quick_access') }}</h2>
 <div class="row g-3 mb-5">
-  {% for icon, title, link, tid in [('clipboard2-pulse', 'Form-based prediction', url_for('prediction.predict_form'), 'quick-form'), ('camera', 'Image diagnosis', url_for('prediction.image_diagnosis'), 'quick-image'), ('chat-heart', 'AI chatbot', url_for('chat.chat_page'), 'quick-chat'), ('clock-history', 'Prediction history', url_for('history.history'), 'quick-history')] %}
+  {% for icon, key, link, tid in [('clipboard2-pulse', 'dashboard.quick_form', url_for('prediction.predict_form'), 'quick-form'), ('camera', 'dashboard.quick_image', url_for('prediction.image_diagnosis'), 'quick-image'), ('chat-heart', 'dashboard.quick_chat', url_for('chat.chat_page'), 'quick-chat'), ('clock-history', 'dashboard.quick_history', url_for('history.history'), 'quick-history')] %}
   <div class="col-6 col-lg-3">
-    <a href="{{ link }}" class="quick-card" data-testid="{{ tid }}-link"><i class="bi bi-{{ icon }}"></i><span>{{ title }}</span><i class="bi bi-arrow-up-right ms-auto"></i></a>
+    <a href="{{ link }}" class="quick-card h-100" data-testid="{{ tid }}-link"><i class="bi bi-{{ icon }}"></i><span>{{ t(key) }}</span><i class="bi bi-arrow-up-right ms-auto"></i></a>
   </div>
   {% endfor %}
 </div>
@@ -36,48 +36,48 @@
   <div class="col-lg-7">
     <div class="paw-card p-4 h-100">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">Recent predictions</h2>
-        <a href="{{ url_for('history.history') }}" class="small" data-testid="view-all-history-link">View all</a>
+        <h2 class="h5 mb-0">{{ t('dashboard.recent') }}</h2>
+        <a href="{{ url_for('history.history') }}" class="small" data-testid="view-all-history-link">{{ t('dashboard.view_all') }}</a>
       </div>
       {% if recent %}
       <ul class="list-unstyled mb-0 recent-list" data-testid="recent-predictions-list">
         {% for p in recent %}
         <li>
           <a href="{{ url_for('history.view_prediction', prediction_id=p.id) }}" data-testid="recent-prediction-{{ p.id }}">
-            <span class="type-pill {{ p.prediction_type }}">{{ 'Symptoms' if p.prediction_type == 'form' else 'Image' }}</span>
-            <span class="flex-grow-1"><b>{{ p.predicted_disease }}</b><br><small class="text-muted">{{ p.species or 'Unknown species' }}{% if p.pet %} · {{ p.pet.name }}{% endif %} · {{ p.created_at.strftime('%d %b %Y, %H:%M') }}</small></span>
-            <span class="mono">{{ '%.1f'|format(p.confidence) }}%</span>
+            <span class="type-pill {{ p.prediction_type }}">{{ t('common.symptoms') if p.prediction_type == 'form' else t('common.image') }}</span>
+            <span class="flex-grow-1"><b>{{ term('diseases', p.predicted_disease) }}</b><br><small class="text-muted">{{ term('species', p.species) or t('common.unknown_species') }}{% if p.pet %} · {{ p.pet.name }}{% endif %} · {{ format_date(p.created_at) }}</small></span>
+            <span class="mono">{{ format_number(p.confidence) }}%</span>
           </a>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <div class="empty-state" data-testid="no-predictions-message"><i class="bi bi-inbox"></i><p>No predictions yet. Start with a symptom check or an image diagnosis.</p></div>
+      <div class="empty-state" data-testid="no-predictions-message"><i class="bi bi-inbox"></i><p>{{ t('dashboard.no_predictions') }}</p></div>
       {% endif %}
     </div>
   </div>
 
   <div class="col-lg-5" id="pets">
     <div class="paw-card p-4 h-100">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 mb-0">My animals</h2>
-        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addPetModal" data-testid="add-pet-button"><i class="bi bi-plus-lg"></i> Add animal</button>
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">{{ t('dashboard.my_animals') }}</h2>
+        <button class="btn btn-sm btn-outline-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#addPetModal" data-testid="add-pet-button"><i class="bi bi-plus-lg"></i> {{ t('dashboard.add_animal') }}</button>
       </div>
       {% if pets %}
       <ul class="list-unstyled mb-0 pet-list" data-testid="pet-list">
         {% for pet in pets %}
         <li data-testid="pet-item-{{ pet.id }}">
           <span class="pet-avatar">{{ pet.name[0]|upper }}</span>
-          <span class="flex-grow-1"><b>{{ pet.name }}</b><br><small class="text-muted">{{ pet.species }}{% if pet.breed %} · {{ pet.breed }}{% endif %}{% if pet.age is not none %} · {{ pet.age|round(1) }} yrs{% endif %}{% if pet.weight %} · {{ pet.weight }} kg{% endif %}</small></span>
-          <form method="post" action="{{ url_for('main.delete_pet', pet_id=pet.id) }}" class="confirm-delete" data-confirm="Delete {{ pet.name }}?">
+          <span class="flex-grow-1"><b>{{ pet.name }}</b><br><small class="text-muted">{{ term('species', pet.species) }}{% if pet.breed %} · {{ pet.breed }}{% endif %}{% if pet.age is not none %} · {{ format_number(pet.age) }} {{ t('common.years_short') }}{% endif %}{% if pet.weight %} · {{ format_number(pet.weight) }} kg{% endif %}</small></span>
+          <form method="post" action="{{ url_for('main.delete_pet', pet_id=pet.id) }}" class="confirm-delete" data-confirm="{{ t('dashboard.delete_pet_confirm', name=pet.name) }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button class="btn btn-sm btn-link text-danger" data-testid="delete-pet-{{ pet.id }}-button" aria-label="Delete"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-sm btn-link text-danger" data-testid="delete-pet-{{ pet.id }}-button" aria-label="{{ t('common.delete') }}"><i class="bi bi-trash"></i></button>
           </form>
         </li>
         {% endfor %}
       </ul>
       {% else %}
-      <div class="empty-state" data-testid="no-pets-message"><i class="bi bi-heart"></i><p>Add your animals to link them with predictions.</p></div>
+      <div class="empty-state" data-testid="no-pets-message"><i class="bi bi-heart"></i><p>{{ t('dashboard.no_pets') }}</p></div>
       {% endif %}
     </div>
   </div>
@@ -86,19 +86,19 @@
 <div class="modal fade" id="addPetModal" tabindex="-1" aria-hidden="true" data-testid="add-pet-modal">
   <div class="modal-dialog modal-dialog-centered">
     <form class="modal-content" method="post" action="{{ url_for('main.add_pet') }}" data-testid="add-pet-form">
-      <div class="modal-header"><h5 class="modal-title">Add an animal</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-header"><h5 class="modal-title">{{ t('dashboard.add_animal_title') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ t('common.close') }}"></button></div>
       <div class="modal-body">
         {{ pet_form.hidden_tag() }}
-        {{ field(pet_form.name, placeholder="e.g. Bruno", tid="pet-name-input") }}
+        {{ field(pet_form.name, placeholder=t('dashboard.pet_name_placeholder'), tid="pet-name-input") }}
         <div class="row">
           <div class="col-6">{{ field(pet_form.species, tid="pet-species-select") }}</div>
-          <div class="col-6">{{ field(pet_form.breed, placeholder="optional", tid="pet-breed-input") }}</div>
-          <div class="col-4">{{ field(pet_form.age, tid="pet-age-input") }}</div>
-          <div class="col-4">{{ field(pet_form.gender, tid="pet-gender-select") }}</div>
-          <div class="col-4">{{ field(pet_form.weight, tid="pet-weight-input") }}</div>
+          <div class="col-6">{{ field(pet_form.breed, placeholder=t('common.optional'), tid="pet-breed-input") }}</div>
+          <div class="col-sm-4">{{ field(pet_form.age, tid="pet-age-input") }}</div>
+          <div class="col-sm-4">{{ field(pet_form.gender, tid="pet-gender-select") }}</div>
+          <div class="col-sm-4">{{ field(pet_form.weight, tid="pet-weight-input") }}</div>
         </div>
       </div>
-      <div class="modal-footer"><button type="submit" class="btn btn-primary px-4" data-testid="save-pet-button">Save animal</button></div>
+      <div class="modal-footer"><button type="submit" class="btn btn-primary px-4" data-testid="save-pet-button">{{ t('dashboard.save_animal') }}</button></div>
     </form>
   </div>
 </div>

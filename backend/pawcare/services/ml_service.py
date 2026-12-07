@@ -37,9 +37,18 @@ class DiseasePredictor:
             self.metadata = json.load(handle)
 
     def medicine_for(self, disease, species=None):
-        """Medicine guide from the CSV for this species (falls back to any species), or None."""
-        per_species = self.metadata.get("medicine_by_species_disease", {})
-        return per_species.get(f"{species}|{disease}") or self.metadata["medicine_by_disease"].get(disease)
+        """
+        Medicine guide from the CSV, or None.
+
+        With a species we ONLY use that species' guide (a cat dose must never be shown for a dog).
+        Image labels may use an older spelling (e.g. 'Parvovirus') -> also try the merged CSV name.
+        """
+        merged_name = fe.DISEASE_SPELLING_FIXES.get(disease, disease)
+        if species:
+            per_species = self.metadata.get("medicine_by_species_disease", {})
+            return per_species.get(f"{species}|{disease}") or per_species.get(f"{species}|{merged_name}")
+        by_disease = self.metadata["medicine_by_disease"]
+        return by_disease.get(disease) or by_disease.get(merged_name)
 
     def predict_top_diseases(self, form_values, top_k=5):
         """
@@ -50,13 +59,17 @@ class DiseasePredictor:
         input_row = fe.build_single_input(form_values, self.metadata["symptoms"])
         input_row = input_row[self.metadata["feature_columns"]]
         probabilities = self.pipeline.predict_proba(input_row)[0]
-        classes = self.pipeline.classes_
+        classes = np.asarray(self.pipeline.classes_)
+        if classes.dtype.kind in "iu":  # model trained on encoded labels -> map back to names
+            classes = np.asarray(self.metadata["labels"])[classes]
         species = form_values["species"]
 
         # Only keep diseases the dataset contains for this species, then re-scale to 100 %
         allowed = set(self.metadata.get("diseases_by_species", {}).get(species, classes))
         mask = np.array([str(label) in allowed for label in classes])
         probabilities = np.where(mask, probabilities, 0.0)
+        if probabilities.sum() <= 0:  # model gave this species 0 % everywhere -> equal chances
+            probabilities = mask.astype(float)
         probabilities = probabilities / probabilities.sum()
 
         best_indexes = [i for i in np.argsort(probabilities)[::-1] if mask[i]][:top_k]

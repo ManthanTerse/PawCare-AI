@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Error {{ code }}{% endblock %}
+{% block title %}{{ t('error.not_found') if code == 404 else code }}{% endblock %}
 {% block content %}
 <div class="paw-card empty-state p-5 text-center" data-testid="error-page">
   <div class="stat-number">{{ code }}</div>
   <p class="lead" data-testid="error-message">{{ message }}</p>
-  <a href="{{ url_for('main.home') }}" class="btn btn-primary" data-testid="error-home-button">Back to home</a>
+  <a href="{{ url_for('main.home') }}" class="btn btn-primary" data-testid="error-home-button">{{ t('common.back_home') }}</a>
 </div>
 {% endblock %}
