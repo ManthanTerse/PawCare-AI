@@ -111,6 +111,7 @@ class Document:
     @classmethod
     def from_document(cls, document):
         obj = cls(**{name: value for name, value in document.items() if name in cls.fields()})
+        obj._loaded = obj.to_document()   # snapshot -> commit() only writes changed fields
         db.session.track(obj)
         return obj
 
@@ -118,9 +119,17 @@ class Document:
         return {name: getattr(self, name) for name in self.fields()}
 
     def save(self):
-        if self.id is None:
-            self.id = db.next_id(self.collection_name)
-        self.collection().replace_one({"id": self.id}, self.to_document(), upsert=True)
+        loaded = self.__dict__.get("_loaded")
+        if self.id is None or loaded is None:      # new document
+            if self.id is None:
+                self.id = db.next_id(self.collection_name)
+            self.collection().replace_one({"id": self.id}, self.to_document(), upsert=True)
+        else:                                      # existing document: $set only what changed
+            current = self.to_document()
+            changed = {name: value for name, value in current.items() if loaded.get(name) != value}
+            if changed:
+                self.collection().update_one({"id": self.id}, {"$set": changed})
+        self._loaded = self.to_document()
 
 
 class Session:

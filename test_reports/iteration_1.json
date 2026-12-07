@@ -1,0 +1,40 @@
+{
+  "summary": "I tested the fix that moves PawCare AI (Flask under /api) from PostgreSQL to MongoDB, through both the backend and the UI. The backend starts without Postgres: there are no psycopg imports or DATABASE_URL references left. Every requested flow works through the public preview URL. The existing unit suite passes (36/36, using a separate pawcare_test DB). The new live suite passes (17/17), covering: health; register and login, case-insensitive by username and by email; pets; symptom prediction with history and stats; image diagnosis; prediction delete; cross-user 404; Groq chat; and the Hindi language preference surviving re-login. The UI flows were checked in Playwright and also pass. No backend or frontend defects were found in scope.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "pawcare/mongo.py Session.commit", "issue": "commit() saves every document loaded during the request by replacing the whole document (including current_user, which the user_loader loads). If two requests from the same user overlap, one can overwrite the other's changes, e.g. preferred_language. Better: update only changed fields with $set, or save only objects passed to session.add."},
+      {"endpoint": "users collection", "issue": "The username and email indexes are not unique. Duplicate checks happen only in code and are case-insensitive, so two simultaneous sign-ups could create the same user. Add a unique index on lowercase email at least."},
+      {"endpoint": "config.py", "issue": "SECRET_KEY = os.environ['FLASK_SECRET_KEY'] crashes at startup if FLASK_SECRET_KEY is not set in production. It is in backend/.env, but confirm the deploy provides it. Also, DB_NAME has a default ('pawcare') when it should fail fast with no default."},
+      {"endpoint": "/api/history/<id>/image", "issue": "Uploaded images are stored on local disk (PROJECT_ROOT/uploads). In production containers this storage is lost on restart, so older image predictions would return a 404 for the image. Consider storing images in Mongo GridFS."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Chat", "issues": ["Assistant replies show raw markdown (e.g. **Hydration & humidity**) instead of bold text."]},
+      {"screen": "Predict form", "issues": ["Selected symptom chips are grey with a faint checkmark, so they look disabled. Use the primary colour for the selected state."]},
+      {"screen": "Hindi dashboard", "issues": ["Disease names such as 'Kennel Cough' stay in English (minor, may be intentional)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_pawcare_live_mongo.py", "/app/tests/", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Optional: make Session.commit save only changed or added documents with $set instead of replace_one on every loaded object",
+    "Optional: add unique indexes for username (lowercase) and email",
+    "Confirm FLASK_SECRET_KEY is present in the production environment",
+    "Optional: render markdown in chat replies"
+  ],
+  "critical_code_review_comments": [
+    "mongo.py is clean: _id is never returned and integer ids come from a counters collection. drop_all is guarded by TESTING. create_all is wrapped in try/except, so startup survives Mongo being unreachable.",
+    "requirements.txt still pins SQLAlchemy==2.1.10, which the code no longer uses. Harmless, but it can be removed.",
+    "Note for anyone running UI tests: the preview ingress adds 'Secure; SameSite=None; Partitioned' to the session cookie. The Playwright tool keeps cookie state between runs without the partition key, which leaves two 'session' cookies and makes login appear to fail. Clearing context cookies first fixes it. This is a test-tool artifact, not an app bug."
+  ],
+  "updated_files": ["/app/backend/tests/test_pawcare_live_mongo.py"],
+  "success_rate": {"backend": "100% (17/17 live, 36/36 unit)", "frontend": "100% of requested flows"},
+  "test_credentials": "demouser / Demo@12345 from /app/memory/test_credentials.md; the login works. Demo user data was not modified.",
+  "seed_data_creation": "Temporary TEST_ users (example.com emails), plus their pets and predictions, were created and then deleted by id. Remaining TEST_ users: 0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run the live tests with: cd /app/backend && REACT_APP_BACKEND_URL=<preview url> python -m pytest tests/test_pawcare_live_mongo.py (xdist is on per pytest.ini; teardown deletes the users it created, by username then id). In Playwright, call page.context.clear_cookies() first (see the partitioned-cookie note). The chat endpoint is POST /api/chat/message with the X-CSRFToken header taken from meta csrf-token. Not tested: PDF generation and the contact email (out of scope)."
+}
