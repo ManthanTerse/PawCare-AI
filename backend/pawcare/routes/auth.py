@@ -20,7 +20,7 @@ def register():
     if form.validate_on_submit():
         username = form.username.data.strip()
         email = form.email.data.strip().lower()
-        if User.find_by_username(username):
+        if User.query.filter(func.lower(User.username) == username.lower()).first():
             form.username.errors.append(t("auth.username_taken"))
         elif User.query.filter_by(email=email).first():
             form.email.errors.append(t("auth.email_taken"))

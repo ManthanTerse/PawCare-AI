@@ -23,14 +23,16 @@ def utc_now():
 class User(UserMixin, Document):
     """A registered PawCare AI user."""
 
-    collection_name = "users"
-    indexes = ["username", "email"]
-    full_name = Field()
-    username = Field()
-    email = Field()
-    password_hash = Field()
-    preferred_language = Field("en")  # "en", "hi" or "mr"
-    created_at = Field(utc_now)
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(120), nullable=False)
+    username = db.Column(db.String(40), unique=True, nullable=False, index=True)
+    email = db.Column(db.String(160), unique=True, nullable=False, index=True)
+    password_hash = db.Column(db.String(256), nullable=False)
+    preferred_language = db.Column(db.String(5), default="en")  # "en", "hi" or "mr"
+    created_at = db.Column(db.DateTime(timezone=True), default=utc_now)
+
+    pets = db.relationship("Pet", backref="owner", lazy=True, cascade="all, delete-orphan")
+    predictions = db.relationship("Prediction", backref="owner", lazy=True, cascade="all, delete-orphan")
 
     def set_password(self, plain_password):
         """Store only a secure hash of the password (Werkzeug)."""

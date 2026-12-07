@@ -41,14 +41,10 @@ class DiseasePredictor:
         Medicine guide from the CSV, or None.
 
         With a species we ONLY use that species' guide (a cat dose must never be shown for a dog).
-        Image labels may use an older spelling (e.g. 'Parvovirus') -> also try the merged CSV name.
         """
-        merged_name = fe.DISEASE_SPELLING_FIXES.get(disease, disease)
         if species:
-            per_species = self.metadata.get("medicine_by_species_disease", {})
-            return per_species.get(f"{species}|{disease}") or per_species.get(f"{species}|{merged_name}")
-        by_disease = self.metadata["medicine_by_disease"]
-        return by_disease.get(disease) or by_disease.get(merged_name)
+            return self.metadata.get("medicine_by_species_disease", {}).get(f"{species}|{disease}")
+        return self.metadata["medicine_by_disease"].get(disease)
 
     def predict_top_diseases(self, form_values, top_k=5):
         """
