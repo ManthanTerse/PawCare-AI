@@ -21,8 +21,9 @@ class Config:
     """Default configuration used by `create_app()`."""
 
     SECRET_KEY = os.environ["FLASK_SECRET_KEY"]
-    SQLALCHEMY_DATABASE_URI = os.environ["DATABASE_URL"]
-    SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
+    # MongoDB (platform-provided MONGO_URL / DB_NAME)
+    MONGO_URL = os.environ["MONGO_URL"]
+    DB_NAME = os.environ.get("DB_NAME", "pawcare")
 
     # Uploads: max 5 MB, only common image types
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024

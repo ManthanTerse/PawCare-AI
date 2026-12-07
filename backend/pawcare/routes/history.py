@@ -20,7 +20,7 @@ def get_my_prediction_or_404(prediction_id):
 @login_required
 def history():
     predictions = (Prediction.query.filter_by(user_id=current_user.id)
-                   .order_by(Prediction.created_at.desc()).all())
+                   .order_by(Prediction.created_at.desc()).limit(200).all())  # newest 200
     return render_template("history.html", predictions=predictions)
 
 

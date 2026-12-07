@@ -1,10 +1,11 @@
 """Flask extensions are created here once and attached to the app in create_app()."""
 
 from flask_login import LoginManager
-from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
 
-db = SQLAlchemy()
+from .mongo import MongoDatabase
+
+db = MongoDatabase()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 

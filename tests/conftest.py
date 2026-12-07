@@ -1,7 +1,7 @@
 """
 Shared pytest fixtures.
 
-Tests use a SEPARATE PostgreSQL database given by TEST_DATABASE_URL so your
+Tests use a SEPARATE MongoDB database (DB_NAME + "_test") so your
 real data is never touched. CSRF is switched off only inside tests.
 """
 
@@ -24,13 +24,8 @@ from pawcare.extensions import db  # noqa: E402
 
 @pytest.fixture()
 def app():
-    test_db = os.environ.get("TEST_DATABASE_URL")
-    if not test_db:
-        pytest.skip("TEST_DATABASE_URL is not set in backend/.env")
-    # Safety: tests drop all tables, so never run them against the real database
-    if test_db == os.environ.get("DATABASE_URL") or "test" not in test_db.rsplit("/", 1)[-1]:
-        pytest.exit("TEST_DATABASE_URL must be a separate database whose name contains 'test'.")
-    app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False, "SQLALCHEMY_DATABASE_URI": test_db})
+    test_db = os.environ.get("DB_NAME", "pawcare") + "_test"
+    app = create_app({"TESTING": True, "WTF_CSRF_ENABLED": False, "DB_NAME": test_db})
     with app.app_context():
         db.drop_all()
         db.create_all()

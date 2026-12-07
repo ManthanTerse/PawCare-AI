@@ -2,7 +2,6 @@
 
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
-from sqlalchemy import func
 
 from ..extensions import db
 from ..forms import LoginForm, RegistrationForm
@@ -21,7 +20,7 @@ def register():
     if form.validate_on_submit():
         username = form.username.data.strip()
         email = form.email.data.strip().lower()
-        if User.query.filter(func.lower(User.username) == username.lower()).first():
+        if User.find_by_username(username):
             form.username.errors.append(t("auth.username_taken"))
         elif User.query.filter_by(email=email).first():
             form.email.errors.append(t("auth.email_taken"))
@@ -44,7 +43,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         identifier = form.username_or_email.data.strip().lower()
-        user = User.query.filter((func.lower(User.username) == identifier) | (User.email == identifier)).first()
+        user = User.find_by_username(identifier) or User.query.filter_by(email=identifier).first()
         if user and user.check_password(form.password.data):
             login_user(user)
             # Restore the language this user chose last time

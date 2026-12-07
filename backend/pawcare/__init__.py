@@ -9,7 +9,6 @@ PawCare AI Flask application factory.
 
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError
-from sqlalchemy import inspect, text
 
 from .config import FRONTEND_DIR, Config
 from .extensions import csrf, db, login_manager
@@ -50,17 +49,6 @@ def register_language_helpers(app):
         }
 
 
-def add_missing_columns():
-    """
-    db.create_all() never changes existing tables, so new columns are added here.
-    (A beginner-friendly alternative to a migration tool such as Alembic.)
-    """
-    columns = [column["name"] for column in inspect(db.engine).get_columns("user")]
-    if "preferred_language" not in columns:
-        with db.engine.begin() as connection:
-            connection.execute(text("ALTER TABLE \"user\" ADD COLUMN preferred_language VARCHAR(5) DEFAULT 'en'"))
-
-
 def create_app(test_config=None):
     app = Flask(__name__, template_folder=str(FRONTEND_DIR / "templates"),
                 static_folder=str(FRONTEND_DIR / "static"))
@@ -86,9 +74,11 @@ def create_app(test_config=None):
         app.config[folder].mkdir(parents=True, exist_ok=True)
 
     with app.app_context():
-        from . import models  # noqa: F401  (registers tables)
-        db.create_all()
-        add_missing_columns()
+        from . import models  # noqa: F401  (registers collections)
+        try:
+            db.create_all()  # creates indexes only; never drops data
+        except Exception:
+            app.logger.exception("Could not create MongoDB indexes (database unreachable?)")
 
     # Load the chatbot language-detection model ONCE at startup
     if language_service.load_language_detector() is None:
