@@ -238,6 +238,17 @@ switch the navbar language on every page.
 
 ---
 
+## 👥 Contributors
+
+- **[Manthan Terse](https://github.com/ManthanTerse)** – Project Lead & Developer
+- **[Aayush Patil](https://github.com/ixbaayush2007)** – Contributor
+- **[Mayank Jha](https://github.com/MayankJha231007)** – Contributor
+
+Special thanks to all contributors for their efforts and collaboration in building PawCare AI! ❤️
+
+
+
+
 ## 7. Deploying with Emergent
 
 The project already contains the Emergent entry point (`backend/server.py`), which serves the Flask app under
