@@ -170,6 +170,8 @@ body.lang-hi, body.lang-mr { line-height: 1.65; }
 .term-original { opacity: .6; font-size: .78em; font-weight: 400; }
 .footer-github { color: #DCE7E2; font-size: 1.6rem; line-height: 1; transition: color .2s, transform .2s; }
 .footer-github:hover { color: #fff; transform: translateY(-2px); }
+.footer-email { display: inline-flex; align-items: center; gap: .5rem; color: #DCE7E2; text-decoration: none; transition: color .2s; }
+.footer-email:hover { color: #fff; }
 .quick-card span, .stat-card small { overflow-wrap: anywhere; }
 .btn { overflow-wrap: anywhere; }
 
